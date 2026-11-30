@@ -84,15 +84,15 @@ To preserve absolute scientific validity and prevent future lookahead leakage, t
 
 The repository maintains seven primary Jupyter notebooks organized across exploratory, modeling, and v3 validation domains.
 
-| # | Notebook File | Domain / Focus | Author / Audience | Dataset | Cells (MD / Code) | Key Output / Deliverable |
-|---|---|---|---|---|---|---|
-| 1 | [`notebooks/exploratory/initial_data_review_william.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/exploratory/initial_data_review_william.ipynb) | Initial Ingestion Audit | William / Internal Data Team | v1 (6 tables) | 39 (21 / 18) | Referential integrity check; grain analysis; 13 foundational client questions. |
-| 2 | [`notebooks/exploratory/marvel_deep_eda_product_insights.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/exploratory/marvel_deep_eda_product_insights.ipynb) | Deep Product & Statistical EDA | Lead Data Scientist / Cross-Functional | v1 / v2 interim | 92 (62 / 30) | Proof of synthetic random 30% missingness; distributor segregation; sales & inventory imputation benchmarks; initial OOS downstream evaluation. |
-| 3 | [`notebooks/v3/01_v3_eda_client.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/01_v3_eda_client.ipynb) | Comprehensive V3 EDA (Client-Ready) | CDA 650 Team 1 / Client & Stakeholders | v3 (8 tables) | 106 (55 / 51) | Rigorous audit of v3 changes; baseline KPIs; 8 deep dives; 38 saved publication figures; 12 open client confirmation items. |
-| 4 | [`notebooks/v3/01_v3_eda_team.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/01_v3_eda_team.ipynb) | Comprehensive V3 EDA (Team Working Copy) | CDA 650 Team 1 / Internal Engineering | v3 (8 tables) | 106 (55 / 51) | Identical computational analysis as client EDA, annotated with internal technical notes, Dr. Masse / Globant communications, and simulator bug analyses. |
-| 5 | [`notebooks/v3/02_v3_missing_day_analysis.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/02_v3_missing_day_analysis.ipynb) | Missing Day & Reconciliation Experiments | Data Science / Governance | v3 (pre-June) | 28 (15 / 13) | Verification of inventory-flow identity; 100% restock-delivery linkage; 120,000-row artificial masking test; proof of `delivery_reconciled` superiority (2.22% WAPE, 97.5% OOS precision). |
-| 6 | [`notebooks/v3/04_v3_oos_model_development.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/04_v3_oos_model_development.ipynb) | Module 2 OOS Model Development | ML Engineering / Production Gate | v3 (pre-June) | 23 (12 / 11) | Feature family ablation; pending-delivery feature engineering; segment vs. shared model comparison; May validation gate clearance (**0.9914 AUC, 93.0% Precision, 72.1% Recall**). |
-| 7 | [`notebooks/modeling/missing_and_oos_pipeline.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/modeling/missing_and_oos_pipeline.ipynb) | Standalone Baseline Pipeline | ML Team / Historical Baseline | v2 / interim | 38 (18 / 20) | Fully self-contained pipeline; baseline ExtraTrees model; demonstrates the 0.514 precision failure prior to delivery-restock linking. |
+| # | Notebook File | Domain / Focus | Dataset | Cells (MD / Code) | Key Output / Deliverable |
+|---|---|---|---|---|---|
+| 1 | [`notebooks/exploratory/initial_data_review_william.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/exploratory/initial_data_review_william.ipynb) | Initial Ingestion Audit | v1 (6 tables) | 39 (21 / 18) | Referential integrity check; grain analysis; 13 foundational client questions. |
+| 2 | [`notebooks/exploratory/marvel_deep_eda_product_insights.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/exploratory/marvel_deep_eda_product_insights.ipynb) | Deep Product & Statistical EDA | v1 / v2 interim | 92 (62 / 30) | Proof of synthetic random 30% missingness; distributor segregation; sales & inventory imputation benchmarks; initial OOS downstream evaluation. |
+| 3 | [`notebooks/v3/01_v3_eda_client.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/01_v3_eda_client.ipynb) | Comprehensive V3 EDA (Client-Ready) | v3 (8 tables) | 106 (55 / 51) | Rigorous audit of v3 changes; baseline KPIs; 8 deep dives; 38 saved publication figures; 12 open client confirmation items. |
+| 4 | [`notebooks/v3/01_v3_eda_team.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/01_v3_eda_team.ipynb) | Comprehensive V3 EDA (Team Working Copy) | v3 (8 tables) | 106 (55 / 51) | Identical computational analysis as client EDA, annotated with internal technical notes, Dr. Masse / Globant communications, and simulator bug analyses. |
+| 5 | [`notebooks/v3/02_v3_missing_day_analysis.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/02_v3_missing_day_analysis.ipynb) | Missing Day & Reconciliation Experiments | v3 (pre-June) | 28 (15 / 13) | Verification of inventory-flow identity; 100% restock-delivery linkage; 120,000-row artificial masking test; proof of `delivery_reconciled` superiority (2.22% WAPE, 97.5% OOS precision). |
+| 6 | [`notebooks/v3/04_v3_oos_model_development.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/v3/04_v3_oos_model_development.ipynb) | Module 2 OOS Model Development | v3 (pre-June) | 23 (12 / 11) | Feature family ablation; pending-delivery feature engineering; segment vs. shared model comparison; May validation gate clearance (**0.9914 AUC, 93.0% Precision, 72.1% Recall**). |
+| 7 | [`notebooks/modeling/missing_and_oos_pipeline.ipynb`](file:///Users/tsomorlig/Documents/marvel-cpg-ai-platform/notebooks/modeling/missing_and_oos_pipeline.ipynb) | Standalone Baseline Pipeline | v2 / interim | 38 (18 / 20) | Fully self-contained pipeline; baseline ExtraTrees model; demonstrates the 0.514 precision failure prior to delivery-restock linking. |
 
 ---
 
@@ -555,16 +555,74 @@ uv run pytest tests/ -v
 
 ---
 
-## Conclusion & Next Steps
+## Completed Milestones
 
 The analytical lifecycle documented across these seven notebooks demonstrates an end-to-end evolution from raw data exploration to a mathematically sound, production-ready enterprise CPG platform.
 
-### Summary of Completed Milestones:
-1. **Mathematical Proof of Inventory Conservation:** Solved the missing store-day dilemma by linking deliveries to restocks ($100\%$ identity adherence).
-2. **Release Gate Cleared:** Elevated Module 2 stockout prediction precision from **51.4% to 93.0%**, comfortably surpassing the client's mandatory $\ge 75\%$ precision, $\ge 70\%$ recall, and $\ge 80\%$ ROC-AUC standards.
-3. **Four Integrated Modules:** Built an application where operational managers and sales reps navigate seamlessly from high-level portfolio KPIs down to daily prioritized visit lists, margin-safe trade negotiations, and AI-assisted SQL analytics.
+### Summary of Completed Milestones
 
-### Recommended Next Steps for Production Rollout:
-1. **Formalize Client Sign-Off on Open B-05 Items:** Obtain explicit written authorization on the discount approval workflow and the manager escalation tree.
-2. **Execute Governed June Out-of-Time Test Release:** Authorize the locked June test partition via `oos_test_release.v2` to verify held-out model stability before production field trials.
-3. **Pilot Field Testing:** Deploy Module 2 prioritized visit lists with a designated pilot cohort of 10 field sales reps to measure real-world reduction in retail out-of-stock incidents.
+#### 1. Core Data Science & Imputation Breakthroughs
+* **Mathematical Proof of Inventory Conservation:** Solved the missing store-day dilemma by proving 100% adherence to physical inventory conservation across 1,899,743 consecutive observed transitions ($I_t = I_{t-1} + \text{Restock}_t - \text{Sales}_t$). Linked all 123,623 positive restocks to physical deliveries and resolved the 11,119 delivery discrepancy as landing on unobserved store-days.
+* **Missing Day Imputation Engine:** Benchmarked imputation methods across 120,000 artificially masked rows, establishing `delivery_reconciled` as the governing standard (**2.22% WAPE, 97.52% OOS precision** vs. LOCF's 14.40% WAPE and 75.31% precision).
+* **Supervised Release Gate Cleared:** Elevated 7-day out-of-stock risk prediction precision from 51.4% to **93.02%** by engineering leakage-safe pending delivery features, cutting false positives by 62.3% and comfortably surpassing the client's mandatory release gate (**ROC-AUC 0.9914, Precision 0.9302, Recall 0.7208**).
+
+#### 2. Enterprise ETL Data Pipeline
+* **Work Type:** Medallion Data Engineering, Schema Validation, and Analytical Serving
+* **Overview:** A robust, automated offline and serving data pipeline that transforms raw synthetic CSV dumps into typed, quality-checked, role-scoped analytical marts.
+* **Architecture & Layers:**
+  * **Ingestion (8 Raw CSV Tables):** Ingests dimension tables (`dim_stores`, `dim_products`, `dim_guardrails`, `dim_promotions`) and fact tables (`fact_sell_out`, `fact_sell_in`, `fact_deliveries`, `fact_execution_audits`).
+  * **Bronze Layer:** Raw immutable snapshot capture with SHA-256 byte pinning (`dataset_hash`), ensuring complete provenance and auditability.
+  * **Silver Layer:** Strongly typed schemas, automated contract verification, and strict quality gates (e.g., CSV field counts, ordered headers, primary/foreign key referential integrity, and value range checks).
+  * **Gold Serving Layer:** 16 denormalized business views and feature marts materialized in DuckDB (local analytical engine) and PostgreSQL (deployed Aiven instance), providing high-throughput querying.
+  * **Reconciliation & Estimation Engine:** Canonical calendar generation ($Date \times Store \times SKU$), `delivery_reconciled` candidate estimation for 1–4 day gaps, and trailing historical demand/velocity calculations.
+  * **Role-Based Security Scoping:** Built-in row-level filtering restricting Field Sales Reps strictly to their assigned accounts while granting Regional Managers portfolio-wide visibility.
+
+#### 3. Module 1 — Commercial Execution Analytics Dashboard
+* **Work Type:** Exploratory Data Analysis (EDA) + Interactive Visualization
+* **Overview:** An interactive dashboard providing real-time visibility into Marvel's commercial performance, segmented by channel, region, and user profile.
+* **Required KPIs (Dashboard Widgets):**
+  * **MSL Compliance %:** Percentage of stores with mandatory Must-Stock-List SKUs available on the shelf.
+  * **OOS Rate %:** Out-of-stock rate analyzed by SKU, channel, and geographic region.
+  * **Sell-In vs. Sell-Out Gap:** Aligned weekly percentage difference between invoiced trade sales and retail consumer purchases ($\frac{\text{Sell-In} - \text{Sell-Out}}{\text{Sell-Out}} \times 100$).
+  * **Shelf Share %:** Average shelf share percentage normalized by category and retail channel.
+  * **Planogram Compliance %:** Percentage of store audit visits complying with approved visual merchandising planograms.
+* **Technical Requirements & Functions:**
+  * Dynamic multi-dimensional filtering by distribution channel, region, SKU, and date range.
+  * Role-based view segregation: Field Rep (filtered to assigned store roster only) vs. Regional Manager (aggregated regional overview).
+  * Minimum of 4 distinct interactive visualization types: 78-week historical trend lines, categorical heatmaps, 0–100 store health rankings, regional choropleth maps, and 13-week peer radar charts.
+
+#### 4. Module 2 — Predictive Out-of-Stock Risk Engine
+* **Work Type:** Machine Learning — Supervised Classification / Forecasting
+* **Overview:** An ML model that predicts the probability of a specific SKU going out of stock in the next 7 days at a given store, based on historical patterns of sales, inventory, and execution.
+* **Model Specifications:**
+  * **Evaluated Algorithms:** ExtraTreesClassifier (selected production winner), LightGBM, Random Forest, XGBoost, and Time-Series baselines.
+  * **Input Features:** Daily in-stock sales velocity (7d, 14d, 28d), current inventory level, planogram compliance, shelf share %, channel, tier, `is_msl`, plus leakage-safe forward replenishment features (scheduled order units in $[t+1, t+7]$, days until arrival, and overdue flags).
+  * **Target Variable:** Binary indicator representing `is_out_of_stock` at any point during $t+1 \dots t+7$ days (evaluated strictly on fully observed future windows).
+  * **Data Split:** Chronological split (70% training / 15% validation / 15% test) with a 7-day purge embargo preventing future outcome overlap.
+  * **Minimum Passing Metrics:** $\text{Precision} \ge 0.75 \quad\cdot\quad \text{Recall} \ge 0.70 \quad\cdot\quad \text{AUC-ROC} \ge 0.80$. (Measured May validation outcome: **Precision 0.9302, Recall 0.7208, ROC-AUC 0.9914** — **Passed**).
+* **Output — Store Visit Ranking:**
+  * Automatically generates a ranked prioritization list of stores to visit, ordered by potential financial loss in lost net sales ($\text{Units at Risk} \times \text{List Price}$), prioritizing accounts with highest OOS risk or largest MSL gaps.
+
+#### 5. Module 3 — Commercial Negotiation Simulator (What-If)
+* **Work Type:** Scenario Simulation + Optimization with Commercial Guardrails
+* **Overview:** An interactive tool that lets sales representatives simulate the financial impact of commercial decisions in real time, automatically validating that proposals respect the limits defined in `dim_guardrails`.
+* **Scenario A — Investment vs. Execution Trade-Off Simulator:**
+  * **Inputs:** Channel, category, SKU, proposed additional discount (%), and client-offered execution commitment (e.g., secondary display, +15% shelf share).
+  * **Outputs:** Resulting net margin + automated rule validation against guardrails (`max_discount_pct`, `min_target_margin`, `required_exec_tradeoff`) returning clear commercial verdicts: **APPROVED**, **APPROVED WITH CONDITIONS**, **MANAGER REVIEW**, or **REJECTED**.
+  * **Multi-Scenario Comparison:** Supports simultaneous side-by-side comparison of at least 3 combined negotiation scenarios.
+* **Scenario B — Price-Pack Architecture Simulator:**
+  * **Inputs:** Proposed price increase (%) applied to a SKU or category.
+  * **Outputs:** Projected volume and revenue variation, modeled dynamically from the implicit price elasticity (empirically derived as -1.0 to -1.3 from historical promotional sell-out data).
+
+#### 6. Module 4 — Conversational GenAI Agent (NLQ + RAG)
+* **Work Type:** Generative AI — Text-to-SQL + Retrieval-Augmented Generation (RAG)
+* **Overview:** A conversational copilot powered by an LLM that lets commercial users interact with Marvel's data and product knowledge base using natural language, requiring no prior knowledge of SQL or database schema structures.
+* **Component A — Natural Language Queries (NLQ / Text-to-SQL):**
+  * Translates natural language questions into validated, read-only SQL queries executed against the user's scoped store data, returning a direct natural language answer alongside an auto-generated chart and data table.
+  * *Supported Query Patterns:* Top 5 SKUs with highest out-of-stock rate in Traditional Trade; Modern Trade stores where Sell-in exceeds Sell-out over the trailing 4 weeks; Category average shelf share by territory.
+* **Component B — Product Assistant and Objection Handling (RAG):**
+  * Answers technical product specifications and commercial sales objections using a vector knowledge base built from product sheets and sales argumentariums.
+  * *RAG Architecture Pipeline:* Document parsing $\rightarrow$ contextual chunking $\rightarrow$ semantic embedding $\rightarrow$ hybrid BM25/vector retrieval $\rightarrow$ LLM response generation with page/section citations.
+  * *Supported Query Patterns:* Objection handling arguments when clients resist new product lines (e.g., degreaser line resistance); SKU substitution recommendations during stockouts (e.g., substitutes for Marvel Power Clean Lemon 1L).
+* **Minimum Quality Requirement:**
+  * $\ge 80\%$ accuracy across a standardized test benchmark of 20 representative queries (10 NLQ + 10 RAG), validated live during presentation evaluations.

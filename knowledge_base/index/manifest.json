@@ -1,6 +1,6 @@
 {
- "corpus_hash": "11453b31c5f07004b59f889f1c47ca8e05459878d68cdd81a4e4b6a10da0ce49",
- "chunk_count": 177,
+ "corpus_hash": "ffe26329386b1710b25a4a8655acce4105a9236e3fd829bced5df17b81911ec3",
+ "chunk_count": 180,
  "documents": 12,
  "chunking": {
   "method": "section-aware: split at Markdown headings (##, ###), pack paragraphs/lists/tables up to a word limit, repeat table headers when a table is split",

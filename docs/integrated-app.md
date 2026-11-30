@@ -213,7 +213,9 @@ identity's scoped copy that Business Performance builds, so they open at once af
   has only the stored ranking and says so.
 - Module 2's overview questions and its "Ask Copilot about this store" button pass a question to the copilot.
   Switching modules from the sidebar carries no context.
-- Copilot conversations last for the browser session; they are not saved.
+- Copilot conversations last for the browser session; they are not saved. A follow-up that points back to the
+  last three turns is rewritten into a standalone question, shown under it as "Understood as: …", before it is
+  answered; the scope and document rules apply to that question.
 - The Negotiation Simulator does not save proposals: there is no submission or manager approval workflow
   yet. Its guardrail rules are confirmed by the client; the volume-uplift assumption is switchable in the page.
 - Business Performance keeps one copy of the scoped data per recently signed-in identity (at most three)

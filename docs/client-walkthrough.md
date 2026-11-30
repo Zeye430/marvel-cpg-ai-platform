@@ -48,7 +48,9 @@ on. You do not need to follow every step; the numbered questions at the end are 
    - *Which Modern Trade stores have sell-in above sell-out over the last 4 weeks?*
 
    Each answer shows a written summary, a chart, the table and the SQL it ran. Open **SQL** to see exactly what
-   was queried.
+   was queried. Then ask a follow-up such as *And in Modern Trade?*: the Copilot remembers the conversation and
+   shows the full question it answered under yours.
+   *Feedback: did the follow-ups you tried pick up what you meant?*
 
 ## As Beatrice, the second rep (about 4 minutes)
 

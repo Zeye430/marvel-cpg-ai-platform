@@ -68,7 +68,8 @@ that reason.
 - The data is the synthetic Marvel dataset; store-to-rep assignments are demo assignments.
 - A missing store-day is unknown. The app never treats it as zero sales or zero stock, and estimates are a separate,
   labelled view.
-- The Copilot answers each question on its own, from the user's own stores and the 12 documents only. Treat its
-  table as the answer: a summary can still misread a row of a long table.
+- The Copilot answers from the user's own stores and the 12 documents only, and remembers the last three turns
+  of the current conversation for follow-up questions (never saved). Treat its table as the answer: a summary can
+  still misread a row of a long table.
 - More detail: [README section 11](../README.md#11-status-and-limitations), the
   [integrated app guide](integrated-app.md) and the limitations section of each module README.

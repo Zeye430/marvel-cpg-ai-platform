@@ -1,6 +1,6 @@
-"""Deterministic OpenAI-compatible model stub for browser acceptance (loopback only).
+"""Deterministic OpenAI-compatible model stub for the synthetic demo and browser acceptance (loopback only).
 
-Usage: python tests/browser/llm_stub.py PORT
+Usage: python examples/llm_stub.py PORT [SLOW_SECONDS]
 
 Answers by prompt type so the copilot runs end to end without a real model:
 routing -> data, Text-to-SQL -> a fixed read-only query over the scoped

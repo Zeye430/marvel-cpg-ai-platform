@@ -1,0 +1,68 @@
+# Runs the README's commands in a clean environment on every pull request and every push to main.
+# The browser acceptance suite (README section 8) needs a local Google Chrome and is run by hand.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Unit and knowledge-base tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install (README section 4)
+        run: uv sync --frozen --extra app --extra module2 --extra module4 --extra postgres
+      - name: Unit and integration tests (README section 8)
+        run: uv run --extra module2 --extra postgres --extra app --extra module4 python -m unittest discover -s tests
+      - name: Knowledge-base tests (README section 8)
+        run: uv run --extra module4 python -m unittest discover -s knowledge_base/tests
+
+  quick-start:
+    name: Quick start demo starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Install (README section 3)
+        run: uv sync --frozen --extra app --extra module2 --extra module4
+      - name: Start the demo and check the sign-in page (README section 3)
+        run: |
+          uv run --extra app --extra module2 --extra module4 python -m examples.demo --port 8000 > demo.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -fsS -o page.html http://127.0.0.1:8000/; then break; fi
+            sleep 2
+          done
+          cat demo.log
+          for name in "Elena Rostova" "Alex Mercer" "Beatrice Vance"; do
+            grep -q "$name" page.html || { echo "Sign-in page is missing $name"; exit 1; }
+          done
+          kill %1
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (README section 7)
+        run: docker build -t marvel-cpg-dashboard .
+      - name: Compose file is valid without a .env file
+        run: docker compose config --quiet

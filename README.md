@@ -10,7 +10,7 @@ empty next week, whether a deal holds up, and get answers in plain English.
 ![Shiny for Python](https://img.shields.io/badge/Shiny-for%20Python-1F65CC)
 ![DuckDB and PostgreSQL](https://img.shields.io/badge/Data-DuckDB%20%7C%20PostgreSQL-FFC107)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![License: proprietary](https://img.shields.io/badge/License-Proprietary-B41824)
+[![License](https://img.shields.io/badge/License-see%20LICENSE-555555)](LICENSE)
 
 [Overview](#1-product-overview) · [Architecture](#2-architecture) · [Quick start](#3-quick-start) ·
 [Reproduce](#4-reproduce-end-to-end) · [Use it](#5-using-the-workspace) · [Configure](#6-configuration) ·
@@ -89,8 +89,8 @@ The workspace brings it together for two roles:
   answer, a chart, the table and the SQL.
 - **Policy and product questions** are answered only from 12 authorized documents, with citations to the
   document, version, section and PDF page.
-- Runs on a local model through Ollama (nothing leaves the machine) or on OpenAI `gpt-4.1-mini` for the
-  deployed site.
+- Runs on a local model through Ollama (questions and data stay on the machine) or on OpenAI `gpt-4.1-mini`
+  for the deployed site.
 
 </td>
 </tr>
@@ -186,11 +186,18 @@ are locked in `uv.lock`.
 ```bash
 git clone https://github.com/Zeye430/marvel-cpg-ai-platform.git
 cd marvel-cpg-ai-platform
-uv sync --frozen --extra app --extra module4 --extra postgres
+uv sync --frozen --extra app --extra module2 --extra module4
 
-uv run --extra app --extra module4 --extra postgres \
-  python tests/browser/run_integrated_acceptance.py --serve --port 8000
+uv run --extra app --extra module2 --extra module4 python -m examples.demo --port 8000
 ```
+
+The demo builds a synthetic data release in a temporary folder (about a minute), starts a placeholder language
+model and serves the app. Ctrl+C stops it and removes the temporary folder. If a dependency is missing it says
+which `uv sync` extra to add.
+
+> **Anaconda users:** uv may warn that `VIRTUAL_ENV=/opt/anaconda3 does not match the project environment
+> path .venv and will be ignored`. The warning is harmless (uv uses the project's `.venv`); run `conda deactivate`
+> first to hide it.
 
 Open <http://127.0.0.1:8000> and pick a demo identity:
 
@@ -214,6 +221,36 @@ Module 2 predictions and the knowledge base. Run every command from the reposito
 ```bash
 uv sync --frozen --extra app --extra module2 --extra module4 --extra postgres
 ```
+
+Without the project data, section 4.0 runs the same pipeline on generated data. Sections 4.1 to 4.7 need the
+inputs listed in 4.1.
+
+### 4.0 Without the project data (synthetic)
+
+Generate synthetic source files with the same columns as the real ones, build a release from them and open it
+in the app:
+
+```bash
+uv run --extra module2 python -c "from pathlib import Path; from modules.module_2 import synthetic; \
+  synthetic.generate(Path('work/synthetic/raw'), stores_per_segment=2, skus=6)"
+
+uv run --extra module2 --extra postgres python -m data_platform build-all \
+  --as-of 2026-06-30 --rolling-evaluation --assume-complete-snapshot \
+  --source-dir work/synthetic/raw --snapshot-root work/synthetic/snapshots \
+  --output-root work/synthetic/delivery
+
+SHARED_DATA_ARTIFACT_DIR=$(ls -d work/synthetic/delivery/serving/builds/*/ | head -1) \
+  uv run --extra app --extra module4 shiny run integrated_app.py --port 8000
+```
+
+**Expected:** `build-all` finishes in seconds and `work/synthetic/delivery/runs/<run-id>/run.json` shows
+`"status": "Accepted"` for the run and all five components. The app opens on the synthetic stores. `work/` is
+ignored by Git.
+
+**Limits of this path:** the release has no Module 2 predictions (they need the frozen model, section 4.3), so
+Stockout Risk shows that predictions are unavailable; store counts and other figures differ from section 4.7;
+and the Copilot needs a language model (section 4.5). For a demo with placeholder predictions and a placeholder
+model, use the quick start (section 3).
 
 ### 4.1 Inputs
 
@@ -259,6 +296,30 @@ features, labels, scoring features, serving). Note the `<run-id>` for the next s
 Score the latest day with the frozen model. This never trains: the model, its benchmark and its release-gate
 evidence come unchanged from the frozen run.
 
+The frozen run folder must contain at least these items (it may hold more, such as earlier `scoring/` or
+`serving/` folders, which are not copied):
+
+```text
+v3-20261021-r1/
+  benchmark/        model comparison: report.json, state.json, trials/, optuna.sqlite3
+  bundle/           the frozen model: bundle.json, model/, calibration.json, eligibility.json, …
+  config.json       the run's settings
+  evaluation/       validation/ and holdout/ evaluation reports
+  final-report.json the delivery summary
+  governance/       demo-scope.json (the demo store assignment)
+  holdout/          labels/ and release.json
+  logs/             benchmark.jsonl and deliver.jsonl
+```
+
+Check that it is the frozen model before copying. The bundle manifest's SHA-256 must be
+`646f6b78bc3fbfdff4b5b3679bc4b7e24c265f83d24c988fd2a2521342401ef2`:
+
+```bash
+shasum -a 256 <frozen run>/bundle/bundle.json
+```
+
+Then create a new run from it and score:
+
 ```bash
 # A new run folder with the frozen parts only (no earlier scores or releases)
 mkdir -p outputs/v3/module2/delivery/my-run
@@ -299,7 +360,8 @@ documents come from `knowledge_base/tools/compute_data_facts.py --data-dir data/
 
 Choose the Copilot's language model:
 
-- **Local:** install [Ollama](https://ollama.com), then `ollama pull qwen2.5:7b` and `ollama serve`.
+- **Local:** install [Ollama](https://ollama.com), then `ollama pull qwen2.5:7b` and `ollama serve`. Questions
+  and data stay on the machine.
 - **Hosted:** put `MODULE4_LLM_PROVIDER=openai`, `MODULE4_LLM_MODEL=gpt-4.1-mini` and `MODULE4_LLM_API_KEY` in a
   private file outside the repository (for example `~/.config/marvel/openai.env`) and load it into the shell.
   Questions and the rows behind each answer are then sent to OpenAI.
@@ -309,6 +371,11 @@ set -a; source ~/.config/marvel/openai.env; set +a      # only for the hosted mo
 SHARED_DATA_ARTIFACT_DIR=outputs/v3/module2/delivery/my-run/serving/builds/<id> \
   uv run --extra app --extra module4 shiny run integrated_app.py --port 8000
 ```
+
+The Copilot's document search downloads the `BAAI/bge-small-en-v1.5` embedding model from Hugging Face the
+first time (about 65 MB, kept in `~/.cache/fastembed`). Only the model is downloaded; nothing is uploaded.
+Offline, it falls back to keyword (BM25) search with a warning; set `MODULE4_RAG_DENSE=0` to use keyword search
+from the start. All settings are also listed in [`.env.example`](.env.example).
 
 ### 4.6 Publish to Aiven PostgreSQL (optional)
 
@@ -385,8 +452,9 @@ uv run python -m examples.read_shared_data --artifact-dir outputs/v3/module2/del
 
 ## 6. Configuration
 
-All settings are environment variables. Keep passwords and keys in a private file outside the repository or in
-the host's secret settings, never in Git.
+All settings are environment variables. [`.env.example`](.env.example) lists them with placeholder values,
+grouped by use: copy it to `.env` (ignored by Git) for Docker Compose, or keep a private copy outside the
+repository and load it with `set -a; source <file>; set +a`. Keep passwords and keys out of Git.
 
 | Variable | Meaning |
 | --- | --- |
@@ -401,7 +469,8 @@ the host's secret settings, never in Git.
 | `MODULE4_LLM_MODEL` | For example `qwen2.5:7b` or `gpt-4.1-mini` |
 | `MODULE4_LLM_API_KEY` | OpenAI API key (hosted model only) |
 | `MODULE4_LLM_BASE_URL` | Ollama address, if not the default |
-| `MODULE4_RAG_DENSE` | `0` for keyword-only document search (no embedding package) |
+| `MODULE4_RAG_DENSE` | `0` for keyword-only (BM25) document search. The Docker image sets `0` (see section 7) |
+| `FASTEMBED_CACHE_PATH` | Where the embedding model is cached (default `~/.cache/fastembed`) |
 
 More settings: [integrated app guide](docs/integrated-app.md#settings).
 
@@ -419,8 +488,25 @@ docker run --rm -p 127.0.0.1:8000:8000 -v <release folder>:/data:ro \
   -e SHARED_DATA_ARTIFACT_DIR=/data --env-file <private env file> marvel-cpg-dashboard
 ```
 
-The container runs as user 1000, which must be able to read the release folder. `docker compose up --build` uses
-the same image. See [Run it in Docker](docs/integrated-app.md#run-it-in-docker).
+The container runs as user 1000, which must be able to read the release folder. See
+[Run it in Docker](docs/integrated-app.md#run-it-in-docker).
+
+**Docker Compose** (2.24 or later) builds the same image. A `.env` file is optional (`cp .env.example .env`).
+The app needs a release: uncomment the `environment` and `volumes` lines in
+[`docker-compose.yml`](docker-compose.yml) and point them at a local release folder, or set the PostgreSQL
+settings in `.env`. Without either, the app starts and shows how to configure a source.
+
+```bash
+docker compose up --build        # then open http://127.0.0.1:8000
+```
+
+**Document search in the image is keyword-only.** The image sets `MODULE4_RAG_DENSE=0` and leaves out the
+embedding package, to keep the image and its memory small. On the 35 evaluation questions keyword search
+answers 31 correctly, against 35 for hybrid search
+([lexical](knowledge_base/eval/retrieval_results_lexical.md) and
+[hybrid](knowledge_base/eval/retrieval_results_hybrid.md) results). The image's Python packages are locked to
+the same versions as `uv.lock`: `requirements.txt` is exported from it (the command is at the top of that
+file).
 
 ### Render with Aiven
 
@@ -453,7 +539,7 @@ uv run --extra module2 --extra postgres --extra app --extra module4 python -m un
 uv run --extra module4 python -m unittest discover -s knowledge_base/tests
 
 # Browser acceptance (synthetic data, placeholder model; needs Node and Google Chrome)
-uv run --extra app --extra module4 --extra postgres \
+uv run --extra app --extra module2 --extra module4 --extra postgres \
   python tests/browser/run_integrated_acceptance.py --out <evidence folder>
 ```
 
@@ -476,11 +562,13 @@ modules/module_3/     Negotiation Simulator
 modules/module_4/     Commercial Copilot: routing, Text-to-SQL sandbox, cited answers
 knowledge_base/       The Copilot's 12 authorized documents, PDFs, index and evaluation
 data_platform/        Data build, validation, serving release and PostgreSQL publishing
-examples/             Small scripts that read a release
+examples/             The synthetic demo (demo.py) and small scripts that read a release
 docs/                 Guides, data dictionary, specifications and images
 notebooks/            V3 data analysis and model development
 tests/                Unit tests and the browser acceptance suite
-app.py, www/          Earlier root app, kept for reference only (not deployed)
+app.py, www/          Earlier root app, kept for reference only (not deployed or in the image)
+.env.example          All settings, with placeholder values
+LICENSE               Terms of use
 ```
 
 </details>
@@ -518,6 +606,6 @@ app.py, www/          Earlier root app, kept for reference only (not deployed)
 **Contributing (project team):** keep `main` stable and work on a branch for each task; open a pull request and
 ask at least one teammate to review it; never commit API keys, passwords, `.env` files or project data.
 
-**License: proprietary, all rights reserved.** This repository is not open source. No license is granted to use,
-copy, modify, distribute or deploy any part of it, including the code, documents, data and images, without
-written permission from the project owners. Viewing the code on GitHub does not grant any of these rights.
+**License:** anyone may use, copy, run, modify and share this repository free of charge, provided the
+copyright and permission notice is kept; it comes without warranty. The client's source data and the frozen
+model are not part of the repository and are not covered. See [`LICENSE`](LICENSE).

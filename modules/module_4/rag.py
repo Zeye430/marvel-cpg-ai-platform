@@ -63,7 +63,7 @@ class KnowledgeAssistant:
 
     @property
     def retrieval_mode(self) -> str:
-        return "hybrid (bge-small + BM25)" if self.kb.model is not None else "BM25 only (fastembed not installed)"
+        return "hybrid (bge-small + BM25)" if self.kb.model is not None else "BM25 only (no embedding model)"
 
     def search(self, question: str, role: str) -> dict:
         return self.kb.search(question, role, k=self.k)

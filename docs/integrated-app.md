@@ -27,7 +27,7 @@ local delivery pointer `outputs/v3/platform/delivery/serving/published/serving.j
 (no real model; answers are placeholders that exercise the plumbing):
 
 ```bash
-uv run --extra app --extra module4 --extra postgres python tests/browser/run_integrated_acceptance.py --serve --port 8000
+uv run --extra app --extra module2 --extra module4 python -m examples.demo --port 8000
 ```
 
 ## Run it in Docker

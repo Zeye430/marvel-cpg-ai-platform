@@ -115,7 +115,8 @@ Full per-question results: [`eval/retrieval_results_hybrid.md`](eval/retrieval_r
 
 ## 6 Open points
 
-- All documents are **drafts for team review**. MCPG-05 (pricing policy) and MCPG-09 (manager guide) should be checked by the Module 3 owner so the simulator and the copilot stay consistent.
+- All documents carry the status *draft for team review*: the client has not signed them off as company documents.
+- **Keep the copilot and the simulator in step.** MCPG-04, MCPG-05 and MCPG-09 restate the Module 3 rules (`modules/module_3/calc.py`). When those rules or the guardrail table change, update the three documents in the same pull request, run `compute_data_facts.py` and `build_kb.py`, and rerun both evaluations (this README, section 4, and the Module 4 practice set).
 - The guardrail rules are confirmed by the client (MCPG-05 3.0.0): the standard discount needs no condition, an additional discount up to the maximum needs the commitment, more needs manager approval, and the margin floor always applies, for every channel including distributors.
 - A few items still need client confirmation, and the documents flag them in their *Document control* sections:
   - how shelf share should be verified (it is an allocation among Marvel SKUs);

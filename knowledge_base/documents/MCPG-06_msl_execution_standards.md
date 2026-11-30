@@ -1,8 +1,8 @@
 ---
 document_id: MCPG-06
 title: MSL, Planogram and In-Store Execution Standards
-version: 1.1.0
-effective_date: 2026-11-20
+version: 1.2.0
+effective_date: 2026-11-30
 document_type: policy
 origin: fictional_marvel
 authorized_source: Team 1 authored fictional Marvel CPG document (fictional company documents are permitted by the capstone brief and the official client clarifications); definitions from the capstone brief and official client clarifications; performance from the project dataset
@@ -43,21 +43,51 @@ Tier assignment does not change over time. Distributors are wholesale accounts, 
 
 ## 3 Must-Stock List (MSL)
 
-### 3.1 The MSL SKUs
+15 of the 23 SKUs are on the Must-Stock List, by category in sections 3.1 to 3.3. Every account is expected to keep them available on the shelf.
 
-15 of the 23 SKUs are on the Must-Stock List. Every account is expected to keep them available on the shelf:
+### 3.1 MSL SKUs: Surface Cleaners
 
-- **Surface Cleaners** (5 MSL): Marvel Power Clean Lemon 1L (SKU-1001); Marvel Power Clean Original 1L (SKU-1002); Marvel Heavy-Duty Degreaser 1L (SKU-1004); Marvel Glass & Surface Spray 32oz (SKU-1006); Marvel Multi-Surface Wipes 75ct (SKU-1008). Optional: Marvel Power Clean Lavender 750ml, Marvel Heavy-Duty Degreaser 500ml, Marvel Bathroom Foam Cleaner 20oz.
-- **Dishwashing** (4 MSL): Marvel Dish Soap Citrus 28oz (SKU-1009); Marvel Dish Soap Original 28oz (SKU-1010); Marvel Dishwasher Pods 45ct (SKU-1012); Marvel Dish Soap Antibacterial 28oz (SKU-1015). Optional: Marvel Dish Soap Aloe 22oz, Marvel Dishwasher Pods 20ct, Marvel Dish Rinse Aid 8.45oz.
-- **Laundry** (6 MSL): Marvel Laundry Detergent HE 100oz (SKU-1016); Marvel Laundry Detergent HE 50oz (SKU-1017); Marvel Laundry Pods 42ct (SKU-1018); Marvel Fabric Softener Lavender 64oz (SKU-1020); Marvel Stain Remover Spray 22oz (SKU-1022); Marvel Bleach Clean White 96oz (SKU-1023). Optional: Marvel Laundry Pods 20ct, Marvel Fabric Softener Fresh 64oz.
+5 of the 15 Must-Stock List (MSL) SKUs are Surface Cleaners products. Every account is expected to keep them available on the shelf:
 
-### 3.2 MSL compliance
+- Marvel Power Clean Lemon 1L (SKU-1001)
+- Marvel Power Clean Original 1L (SKU-1002)
+- Marvel Heavy-Duty Degreaser 1L (SKU-1004)
+- Marvel Glass & Surface Spray 32oz (SKU-1006)
+- Marvel Multi-Surface Wipes 75ct (SKU-1008)
+
+Optional Surface Cleaners SKUs (not on the MSL): Marvel Power Clean Lavender 750ml, Marvel Heavy-Duty Degreaser 500ml, Marvel Bathroom Foam Cleaner 20oz.
+
+### 3.2 MSL SKUs: Dishwashing
+
+4 of the 15 Must-Stock List (MSL) SKUs are Dishwashing products. Every account is expected to keep them available on the shelf:
+
+- Marvel Dish Soap Citrus 28oz (SKU-1009)
+- Marvel Dish Soap Original 28oz (SKU-1010)
+- Marvel Dishwasher Pods 45ct (SKU-1012)
+- Marvel Dish Soap Antibacterial 28oz (SKU-1015)
+
+Optional Dishwashing SKUs (not on the MSL): Marvel Dish Soap Aloe 22oz, Marvel Dishwasher Pods 20ct, Marvel Dish Rinse Aid 8.45oz.
+
+### 3.3 MSL SKUs: Laundry
+
+6 of the 15 Must-Stock List (MSL) SKUs are Laundry products. Every account is expected to keep them available on the shelf:
+
+- Marvel Laundry Detergent HE 100oz (SKU-1016)
+- Marvel Laundry Detergent HE 50oz (SKU-1017)
+- Marvel Laundry Pods 42ct (SKU-1018)
+- Marvel Fabric Softener Lavender 64oz (SKU-1020)
+- Marvel Stain Remover Spray 22oz (SKU-1022)
+- Marvel Bleach Clean White 96oz (SKU-1023)
+
+Optional Laundry SKUs (not on the MSL): Marvel Laundry Pods 20ct, Marvel Fabric Softener Fresh 64oz.
+
+### 3.4 MSL compliance
 
 A store is **MSL compliant** on a day when **every** MSL SKU has stock above zero at the end of that day. If even one MSL SKU is at zero, the store fails for that day. MSL compliance is about **availability**; it says nothing about where the product sits on the shelf.
 
 *(data)* Over January 2025 to May 2026, stores were MSL compliant on 39.7% of reported store-days: 67.9% in Tier 1, 37.9% in Tier 2 and only 11.0% in Tier 3. With 15 MSL SKUs, one empty facing is enough to fail the day, which is why small accounts score so low.
 
-### 3.3 Priorities for representatives
+### 3.5 Priorities for representatives
 
 - Check MSL SKUs first on every visit, starting with Tier 3 accounts where compliance is lowest.
 - When an MSL SKU is missing, agree an order and, for today, use the substitution guide (MCPG-02).
@@ -133,8 +163,8 @@ Distributors redistribute to smaller stores that are not in Marvel's account lis
 
 | Item | Value |
 |---|---|
-| Document | MCPG-06, version 1.0.0 |
-| Effective date | 2026-10-20 |
+| Document | MCPG-06, version 1.2.0 |
+| Effective date | 2026-11-30 |
 | Owner | Team 1 knowledge base (Sanika Najan) |
 | Status | Draft for team review |
 | Source | Store master `dim_stores` and product master `dim_products` |

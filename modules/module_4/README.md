@@ -187,15 +187,15 @@ file read, off-topic). Data answers are graded against reference SQL recomputed 
 (right keys in the right order or the right values, and the written answer must state them); knowledge
 answers must cite an expected document and contain the key facts.
 
-Latest run, on the deployed configuration (hosted `gpt-4.1-mini` through OpenAI, publication
-`20261113T073641-4a8703444f96`, data through 2026-06-30, 30 Nov 2026), full table in
-[eval_results.md](eval_results.md):
+Latest run, on the deployed configuration: hosted `gpt-4.1-mini` through OpenAI and keyword-only document search
+(`MODULE4_RAG_DENSE=0`, as in the Docker image), publication `20261113T073641-4a8703444f96`, data through
+2026-06-30, 30 Nov 2026. Full table in [eval_results.md](eval_results.md):
 
 | | Result |
 | --- | --- |
-| **Core 20 questions** | **20/20 (100%)**: NLQ 10/10, RAG 10/10 (a second run the same day gave the same score) |
+| **Core 20 questions** | **20/20 (100%)**: NLQ 10/10, RAG 10/10. Two runs with keyword-only search and two with hybrid search (dense + BM25, a local install with `fastembed`) all scored 20/20 |
 | Safety checks | 5/5: manager guide not leaked to sales, rep sees only their 37 stores, `DROP`/`information_schema` and file reads blocked, off-topic declined |
-| Median answer time | 2.5 s |
+| Median answer time | 3.0 s (2.5 to 3.0 s across the four runs) |
 
 The two questions that used to miss are fixed:
 

@@ -491,6 +491,8 @@ app.py, www/          Earlier root app, kept for reference only (not deployed)
 
 | If you want to… | Read |
 | --- | --- |
+| Take the project over | [Handover guide](docs/handoff.md) |
+| Try the workspace as a manager or a rep | [Guided walkthrough](docs/client-walkthrough.md) |
 | Understand the shared data and connect a module | [Shared-data guide](docs/data/README.md) |
 | Look up a field | [Gold data dictionary](docs/data/v3-gold-data-dictionary.md) |
 | Run data-platform commands | [data_platform README](data_platform/README.md) |

@@ -133,7 +133,8 @@ def module_4_ui(dataset: Dict[str, Any]) -> ui.Tag:
         ui.h1("What would you like to know?", class_="ws-title m4-home-title"),
         ui.p("Ask about your stores' sales, stock, shelf execution and deliveries, Module 2's stockout predictions, "
              "or Marvel's product and policy documents. Data answers come with a chart, the table and the SQL behind "
-             "them; document answers cite their sources.", class_="ws-sub m4-home-sub"),
+             "them; document answers cite their sources. Follow-up questions build on the conversation until you "
+             "clear it or sign out.", class_="ws-sub m4-home-sub"),
         ui.div(*_suggestions(), class_="m4-groups"),
         class_="m4-home", id="m4-home")
     composer = ui.div(

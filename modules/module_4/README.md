@@ -226,7 +226,9 @@ Questions written by someone who did not build the copilot give a fairer check.
   and an API key in Render's settings). That sends questions and result rows to OpenAI, which the client
   should agree to; laptops can keep the local model. Without a key the copilot says the service is not
   responding and the other modules keep working. The Docker image uses keyword-only document retrieval
-  (`MODULE4_RAG_DENSE=0`), which is lighter than the hybrid retrieval the practice set scores.
+  (`MODULE4_RAG_DENSE=0`), which needs no embedding package; the practice set scores the same with it as with
+  hybrid retrieval (section 5), although the retrieval evaluation ranks a few passages lower (knowledge base
+  README, section 4).
 - **Scope.** Reported data only (unknown days are excluded, never treated as zero). Candidate estimates,
   price/audit context, metric definitions and model evaluation reports are not exposed to the copilot.
   Module 2's sales-at-risk scenario reaches it only with the business ranking, in the integrated app; without

@@ -199,6 +199,24 @@ class PromptTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertFalse(order and any(re.search(rf"\b{a}\b", order.group(1)) for a in rounded))
 
+    def test_a_ranking_by_a_rounded_alias_is_rewritten_to_the_unrounded_value(self):
+        from modules.module_4.nlq import unrounded_order
+        sql = ("SELECT store_id, ROUND(100.0 * SUM(units_delivered) / NULLIF(SUM(units_ordered), 0), 1) AS fill_rate_pct "
+               "FROM deliveries GROUP BY store_id ORDER BY fill_rate_pct LIMIT 5")
+        self.assertTrue(unrounded_order(sql).endswith(
+            "ORDER BY (100.0 * SUM(units_delivered) / NULLIF(SUM(units_ordered), 0)) LIMIT 5"))
+        con = duckdb.connect()
+        con.execute("CREATE TABLE deliveries AS SELECT * FROM (VALUES ('S2', 9764, 10000), ('S1', 9758, 10000), "
+                    "('S3', 9900, 10000)) t(store_id, units_delivered, units_ordered)")
+        self.assertEqual([r[0] for r in con.execute(unrounded_order(sql)).fetchall()], ["S1", "S2", "S3"])
+        for unchanged in ("SELECT region, SUM(units) AS units FROM a GROUP BY 1 ORDER BY units DESC",
+                          "WITH t AS (SELECT region, ROUND(AVG(x), 1) AS r FROM a GROUP BY 1) SELECT * FROM t ORDER BY r",
+                          "SELECT ROUND(AVG(x), 1) AS r FROM a"):
+            with self.subTest(sql=unchanged):
+                self.assertEqual(unrounded_order(unchanged), unchanged)
+        quoted = "SELECT n, ROUND(SUM(v), 2) AS t FROM a WHERE n ILIKE '%(x)%' GROUP BY 1 ORDER BY t DESC"
+        self.assertTrue(unrounded_order(quoted).endswith("ORDER BY (SUM(v)) DESC"))
+
     def test_listed_values_filter_their_column_not_a_name(self):
         from modules.module_4.nlq import RULES
         self.assertIn("Laundry means category = 'Laundry'", " ".join(RULES.split()))
@@ -354,6 +372,18 @@ class SandboxTests(unittest.TestCase):
         with self.assertRaises(duckdb.Error):
             sandbox.con.execute("SET enable_external_access = true")
         self.assertNotIn("biz", sandbox.values("SELECT database_name FROM duckdb_databases()"))
+
+    def test_the_engine_ranks_by_the_unrounded_value(self):
+        from modules.module_4.nlq import NLQEngine
+        sandbox = self.pool.get("demo:manager")
+        model = FakeLLM(["```sql\nSELECT store_id, ROUND(100.0 * SUM(units_delivered) / NULLIF(SUM(units_ordered), 0), 1) "
+                         "AS fill_rate_pct FROM deliveries GROUP BY store_id ORDER BY fill_rate_pct LIMIT 3\n```"])
+        result = NLQEngine(model).generate("Which 3 stores had the lowest fill rate?", sandbox)
+        self.assertEqual(result.status, "ok")
+        self.assertIn("ORDER BY (100.0 * SUM(units_delivered)", result.sql)
+        exact = sandbox.run("SELECT store_id FROM deliveries GROUP BY store_id "
+                            "ORDER BY 100.0 * SUM(units_delivered) / NULLIF(SUM(units_ordered), 0), store_id LIMIT 3")
+        self.assertEqual(set(result.frame["store_id"]), set(exact.frame["store_id"]))
 
     def test_rows_are_capped_and_slow_queries_stop(self):
         sandbox = self.pool.get("demo:manager")

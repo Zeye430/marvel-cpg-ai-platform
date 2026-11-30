@@ -368,6 +368,50 @@ def ungrounded_filters(sql: str, question: str) -> list[str]:
     return flagged
 
 
+def _depths(sql: str) -> list[int]:
+    """Bracket depth of each character, ignoring brackets inside quoted text."""
+    depths, depth, quoted = [], 0, False
+    for ch in sql:
+        if ch == "'":
+            quoted = not quoted
+        if not quoted and ch == ")":
+            depth -= 1
+        depths.append(depth)
+        if not quoted and ch == "(":
+            depth += 1
+    return depths
+
+
+def unrounded_order(sql: str) -> str:
+    """The final ORDER BY with each ROUND(expr, n) alias of the same SELECT replaced by expr: ordering by a rounded
+    value lets two items that round alike swap places (97.64% listed after 97.58%). Anything else is unchanged."""
+    depth = _depths(sql)
+    top = lambda pattern, start=0, end=None: [m for m in re.compile(pattern, re.I).finditer(sql, start, end or len(sql))
+                                              if depth[m.start()] == 0]
+    orders = top(r"\bORDER\s+BY\b")
+    if not orders:
+        return sql
+    order = orders[-1]
+    stop = top(r"\b(?:LIMIT|OFFSET)\b", order.end())
+    end = stop[0].start() if stop else len(sql)
+    selects = top(r"\bSELECT\b", 0, order.start())
+    aliases = {}
+    for m in top(r"\bROUND\s*\(", selects[-1].start() if selects else 0, order.start()):
+        opening = m.end() - 1
+        closing = next((j for j in range(opening + 1, len(sql)) if sql[j] == ")" and depth[j] == depth[opening]), None)
+        named = closing is not None and re.match(r"\s+AS\s+(\w+)", sql[closing + 1:], re.I)
+        if not named:
+            continue
+        commas = [j for j in range(opening + 1, closing) if sql[j] == "," and depth[j] == depth[opening] + 1]
+        expr = sql[opening + 1:commas[-1] if commas else closing].strip()
+        aliases[named.group(1).lower()] = expr
+    if not aliases:
+        return sql
+    clause = re.sub(r"\b\w+\b", lambda w: f"({aliases[w.group(0).lower()]})" if w.group(0).lower() in aliases
+                    else w.group(0), sql[order.end():end])
+    return sql[:order.end()] + clause + sql[end:]
+
+
 def category_name_filters(sql: str, categories) -> list[str]:
     """A name filter that is really a listed category: product_name ILIKE '%Laundry%' misses Laundry
     products not named so (fabric softener, stain remover, bleach)."""
@@ -423,7 +467,12 @@ class NLQEngine:
             sql = extract_sql(reply)
             try:
                 sql = check_sql(sql, sandbox.tables)
-                result = sandbox.run(sql)
+                ranked = unrounded_order(sql)
+                try:                                   # rank by the unrounded value when that query runs
+                    result = sandbox.run(check_sql(ranked, sandbox.tables)) if ranked != sql else sandbox.run(sql)
+                    sql = ranked
+                except (UnsafeSQL, duckdb.Error):
+                    result = sandbox.run(sql)
             except UnsafeSQL as error:
                 attempts.append({"sql": sql, "error": str(error)})
                 feedback = f"That query was rejected: {error} Return only the corrected SQL."

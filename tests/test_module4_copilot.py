@@ -299,6 +299,25 @@ class ConversationTests(unittest.TestCase):
         self.assertEqual(standalone_question(llm, "And in Modern Trade?", []), "And in Modern Trade?")
         self.assertEqual(llm.calls, [])
 
+    def test_only_a_message_that_points_back_is_rewritten(self):
+        from modules.module_4.conversation import refers_back, standalone_question
+        for question in ("And in Modern Trade?", "What was its out-of-stock rate over the same period?",
+                         "How many units did the first one order?", "What about Laundry?", "By region?",
+                         "What does the guide for managers say about escalating that?", "Is that store in the Northeast?"):
+            with self.subTest(question=question):
+                self.assertTrue(refers_back(question))
+        for question in ("How many stores are there in total?", "Which stores have sell-in above sell-out over the last 4 weeks?",
+                         "Which region had the lowest MSL compliance this quarter?",
+                         "Which stores that ran out of Lemon 1L were visited this month?"):
+            with self.subTest(question=question):
+                self.assertFalse(refers_back(question))
+        history = [{"question": "Which region had the lowest MSL compliance this quarter?", "route": "data",
+                    "answer": "Northeast, at 30.1%."}]
+        llm = FakeLLM(['{"question": "How many stores are there in total this quarter?"}'])
+        self.assertEqual(standalone_question(llm, "How many stores are there in total?", history),
+                         "How many stores are there in total?")
+        self.assertEqual(llm.calls, [])                 # a complete question never reaches the rewrite
+
     def test_a_follow_up_is_rewritten_and_a_bad_reply_keeps_the_question(self):
         from modules.module_4.conversation import PROMPT, is_rewritten, standalone_question
         history = [{"question": "Which 5 SKUs had the highest OOS rate in Traditional Trade this week?",

@@ -71,7 +71,8 @@ RULES = """RULES:
 - To count stores or products, use the stores / products tables or COUNT(DISTINCT store_id / sku_id);
   COUNT(*) on a daily or weekly table counts rows, not stores.
 - Return readable names (store_name, product_name) next to ids.
-- Round percentages to 1 decimal and money to 2 decimals.
+- Round percentages to 1 decimal and money to 2 decimals for display, but ORDER BY the unrounded measure (repeat
+  the expression, not the rounded alias): two values that round to the same number must keep their true order.
 - "Top N", "highest", "lowest", "best", "worst": ORDER BY the measure and LIMIT N (5 if N is not given).
   For "which stores/products ..." lists, return every matching row (no LIMIT), sorted by the key measure.
 - For a rate per group, also return its denominator (e.g. known_sku_days) so the answer can be checked.
@@ -90,7 +91,7 @@ EXAMPLES = [
 FROM sku_daily
 WHERE is_msl AND date BETWEEN DATE '{last_month_start}' AND DATE '{last_month_end}'
 GROUP BY region
-ORDER BY oos_rate_pct DESC
+ORDER BY COUNT(*) FILTER (WHERE is_oos) * 1.0 / NULLIF(COUNT(is_oos), 0) DESC
 LIMIT 3"""),
     ("Which Distributor stores invoiced fewer units than they sold over the last 4 weeks?",
      """SELECT store_id, store_name, SUM(sell_in_units) AS sell_in_units, SUM(sell_out_units) AS sell_out_units,

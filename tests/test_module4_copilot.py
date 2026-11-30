@@ -187,6 +187,18 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(unnamed_rows(pd.DataFrame({"product_name": [f"P{i}" for i in range(9)]}), "None named."), [])
         self.assertEqual(unnamed_rows(pd.DataFrame({"avg_share": [1.0, 2.0]}), "Numbers."), [])
 
+    def test_rankings_order_by_the_unrounded_measure(self):
+        """Ordering by a ROUND(...) alias lets values that round alike swap places (a store at 97.64% listed after
+        one at 97.58%). The rule says so, and no example orders by a rounded alias."""
+        import re
+        from modules.module_4.nlq import EXAMPLES, RULES
+        self.assertIn("ORDER BY the unrounded measure", " ".join(RULES.split()))
+        for question, sql in EXAMPLES:
+            rounded = re.findall(r"ROUND\((?:(?!\bAS\b).)*?\)\s+AS\s+(\w+)", sql, re.I | re.S)
+            order = re.search(r"ORDER BY(.*?)(?:LIMIT|$)", sql, re.I | re.S)
+            with self.subTest(question=question):
+                self.assertFalse(order and any(re.search(rf"\b{a}\b", order.group(1)) for a in rounded))
+
     def test_listed_values_filter_their_column_not_a_name(self):
         from modules.module_4.nlq import RULES
         self.assertIn("Laundry means category = 'Laundry'", " ".join(RULES.split()))

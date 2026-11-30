@@ -499,6 +499,7 @@ app.py, www/          Earlier root app, kept for reference only (not deployed)
 | Change the Copilot or its evaluation | [Module 4 README](modules/module_4/README.md) |
 | Edit the Copilot's documents | [Knowledge base README](knowledge_base/README.md) |
 | See how the KPIs and missing days are defined | [KPI specification](docs/solution-specifications/kpi-and-missing-store-day-handling.md) |
+| Read the end-to-end analytical notebook compendium and experiments | [Analytical Project Book](docs/project-book.md) |
 
 ---
 

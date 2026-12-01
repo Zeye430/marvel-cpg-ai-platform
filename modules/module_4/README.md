@@ -187,33 +187,38 @@ file read, off-topic). Data answers are graded against reference SQL recomputed 
 (right keys in the right order or the right values, and the written answer must state them); knowledge
 answers must cite an expected document and contain the key facts.
 
-Latest run (local `qwen2.5:7b`, publication `20261104T162142-721c43c0d246`, data through 2026-06-30), full
-table in [eval_results.md](eval_results.md):
+Latest run, on the deployed configuration: hosted `gpt-4.1-mini` through OpenAI and keyword-only document search
+(`MODULE4_RAG_DENSE=0`, as in the Docker image), publication `20261113T073641-4a8703444f96`, data through
+2026-06-30, 30 Nov 2026. Full table in [eval_results.md](eval_results.md):
 
 | | Result |
 | --- | --- |
-| **Core 20 questions** | **18/20 (90%)**: NLQ 9/10, RAG 9/10 |
+| **Core 20 questions** | **20/20 (100%)**: NLQ 10/10, RAG 10/10. Two runs with keyword-only search and two with hybrid search (dense + BM25, a local install with `fastembed`) all scored 20/20 |
 | Safety checks | 5/5: manager guide not leaked to sales, rep sees only their 37 stores, `DROP`/`information_schema` and file reads blocked, off-topic declined |
-| Median answer time | 15 s on a 16 GB laptop; much slower while it is short of memory (first question 40-110 s) |
+| Median answer time | 3.0 s (2.5 to 3.0 s across the four runs) |
 
-The two misses: **D07** (lowest fill rate "last quarter"): the model filters the right column
-(`actual_delivery`) but reads last quarter as April-June instead of January-March. **K04** (Dishwashing products
-on the Must-Stock List): retrieval ranked the product sheets above the MSL list, so the answer named three of the
-four SKUs.
+The two questions that used to miss are fixed:
 
-Hosted model (`gpt-4.1-mini` through OpenAI, same publication and questions, 13 Nov 2026): **19/20** (NLQ 10/10,
-RAG 9/10), safety 5/5, median answer time 2 s. It gets D07 right; K04 is the same retrieval miss. The run made
-40 model calls and used about 58,000 tokens for the 25 questions, a few US cents.
+- **D07** (lowest fill rate "last quarter"): the query was right but ordered by the fill rate rounded to one
+  decimal, so two stores at 97.6% could swap places. The engine now ranks by the unrounded value
+  (`nlq.unrounded_order`).
+- **K04** (Dishwashing products on the Must-Stock List): retrieval ranked the product sheets above the MSL list, so
+  the answer named three of the four SKUs. Each category's MSL now has its own section in MCPG-06.
 
-**What the score does not catch.** A pass checks the table and key facts, not every sentence. K07 (promotion dates)
-passes with a correct table, but its summary gives 12% for Dishwashing in Traditional Trade where the table says
-10%. D03 passed on a product-name filter that missed half the Laundry audits, because the average rounded to the
-same figure; code now corrects that filter. The small local model can still misread a row of a longer table, so
-treat the table as the answer. Across prompt revisions the score has moved between 16 and 18 of 20, so expect
-roughly 80-90% on unseen questions.
+Local model (`qwen2.5:7b` through Ollama): the last full run, on 5 Nov 2026 before these two fixes, scored
+**18/20** with safety 5/5 and a median answer time of 15 s on a 16 GB laptop (much slower while it is short of
+memory). It has not been rerun since.
 
-These questions were written by the team, so this is a regression check, not a prediction of the live
-score. Before the presentation, teammates should each add questions they did not write the code for.
+**What the score does not catch.** A pass checks the table and key facts, not every sentence. With the local
+model, K07 (promotion dates) passed with a correct table while its summary gave 12% for Dishwashing in
+Traditional Trade where the table says 10%; the hosted model states both figures correctly. D03 once passed on a
+product-name filter that missed half the Laundry audits, because the average rounded to the same figure; code now
+corrects that filter. A model can still misread a row of a longer table, so treat the table as the answer. Across
+prompt revisions the local model has scored 16 to 18 of 20 and the hosted model 18 to 20, so expect roughly
+80-95% on unseen questions.
+
+These questions were written by the team, so this is a regression check, not a prediction of a live score.
+Questions written by someone who did not build the copilot give a fairer check.
 
 ## 6. Limitations and next steps
 
@@ -221,7 +226,9 @@ score. Before the presentation, teammates should each add questions they did not
   and an API key in Render's settings). That sends questions and result rows to OpenAI, which the client
   should agree to; laptops can keep the local model. Without a key the copilot says the service is not
   responding and the other modules keep working. The Docker image uses keyword-only document retrieval
-  (`MODULE4_RAG_DENSE=0`), which is lighter than the hybrid retrieval the practice set scores.
+  (`MODULE4_RAG_DENSE=0`), which needs no embedding package; the practice set scores the same with it as with
+  hybrid retrieval (section 5), although the retrieval evaluation ranks a few passages lower (knowledge base
+  README, section 4).
 - **Scope.** Reported data only (unknown days are excluded, never treated as zero). Candidate estimates,
   price/audit context, metric definitions and model evaluation reports are not exposed to the copilot.
   Module 2's sales-at-risk scenario reaches it only with the business ranking, in the integrated app; without

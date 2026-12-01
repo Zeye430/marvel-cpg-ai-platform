@@ -145,19 +145,21 @@
    "1 Purpose": 1,
    "2 Account tiers and service model": 1,
    "3 Must-Stock List (MSL)": 1,
-   "3.1 The MSL SKUs": 1,
-   "3.2 MSL compliance": 2,
-   "3.3 Priorities for representatives": 2,
+   "3.1 MSL SKUs: Surface Cleaners": 1,
+   "3.2 MSL SKUs: Dishwashing": 2,
+   "3.3 MSL SKUs: Laundry": 2,
+   "3.4 MSL compliance": 2,
+   "3.5 Priorities for representatives": 2,
    "4 Planogram compliance": 2,
    "4.1 Definition": 2,
    "4.2 Current performance": 2,
-   "5 Shelf share": 2,
-   "6 Secondary displays": 2,
+   "5 Shelf share": 3,
+   "6 Secondary displays": 3,
    "7 The store visit standard": 3,
-   "8 Distributors": 3,
-   "Document control": 3
+   "8 Distributors": 4,
+   "Document control": 4
   },
-  "n_pages": 3
+  "n_pages": 4
  },
  "MCPG-07": {
   "pages": {

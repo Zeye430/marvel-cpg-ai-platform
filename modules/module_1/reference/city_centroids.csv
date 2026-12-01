@@ -1,3 +1,64 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:bc71b9b331160cf0a75203c447af9e138d3fdd36f98628826db14f4346ff09d4
-size 3447
+city,state,census_name,geoid,latitude,longitude
+Albany,NY,Albany city,3601000,42.6657,-73.7984
+Allentown,PA,Allentown city,4202000,40.5936,-75.4784
+Arlington,VA,Arlington CDP,5103000,38.8783,-77.1007
+Atlanta,GA,Atlanta city,1304000,33.7629,-84.4227
+Augusta,GA,Augusta-Richmond County consolidated government (balance),1304204,33.3655,-82.0734
+Aurora,CO,Aurora city,0804000,39.7036,-104.7201
+Aurora,IL,Aurora city,1703012,41.7635,-88.2901
+Austin,TX,Austin city,4805000,30.2986,-97.7541
+Boston,MA,Boston city,2507000,42.3386,-71.0183
+Bridgeport,CT,Bridgeport city,0908000,41.1874,-73.1958
+Buffalo,NY,Buffalo city,3611000,42.8925,-78.8597
+Charlotte,NC,Charlotte city,3712000,35.209,-80.831
+Chicago,IL,Chicago city,1714000,41.837,-87.6849
+Cincinnati,OH,Cincinnati city,3915000,39.1402,-84.5058
+Cleveland,OH,Cleveland city,3916000,41.4785,-81.6794
+Colorado Springs,CO,Colorado Springs city,0816000,38.8673,-104.7607
+Columbus,OH,Columbus city,3918000,39.9839,-82.9849
+Dallas,TX,Dallas city,4819000,32.7933,-96.7665
+Denver,CO,Denver city,0820000,39.7619,-104.8811
+Detroit,MI,Detroit city,2622000,42.383,-83.1022
+Duluth,MN,Duluth city,2717000,46.7745,-92.1341
+Grand Rapids,MI,Grand Rapids city,2634000,42.9612,-85.6556
+Green Bay,WI,Green Bay city,5531000,44.5215,-87.9866
+Greensboro,NC,Greensboro city,3728000,36.0949,-79.8236
+Hartford,CT,Hartford city,0937000,41.7659,-72.6816
+Houston,TX,Houston city,4835000,29.7857,-95.3888
+Jacksonville,FL,Jacksonville city,1235000,30.3369,-81.6616
+Jersey City,NJ,Jersey City city,3436000,40.7114,-74.0648
+Knoxville,TN,Knoxville city,4740000,35.9707,-83.9493
+Lansing,MI,Lansing city,2646000,42.7143,-84.5609
+Los Angeles,CA,Los Angeles city,0644000,34.0194,-118.4108
+Madison,WI,Madison city,5548000,43.0878,-89.4299
+Memphis,TN,Memphis city,4748000,35.109,-89.9675
+Mesa,AZ,Mesa city,0446000,33.4006,-111.7165
+Miami,FL,Miami city,1245000,25.7752,-80.2086
+Milwaukee,WI,Milwaukee city,5553000,43.0633,-87.9667
+Minneapolis,MN,Minneapolis city,2743000,44.9633,-93.2683
+Nashville,TN,Nashville-Davidson metropolitan government (balance),4752006,36.1718,-86.785
+New Haven,CT,New Haven city,0952000,41.3108,-72.925
+New York City,NY,New York city,3651000,40.6627,-73.9387
+Newark,NJ,Newark city,3451000,40.7242,-74.1726
+Orlando,FL,Orlando city,1253000,28.4087,-81.2548
+Philadelphia,PA,Philadelphia city,4260000,40.0094,-75.1333
+Phoenix,AZ,Phoenix city,0455000,33.5722,-112.0901
+Pittsburgh,PA,Pittsburgh city,4261000,40.4399,-79.9757
+Raleigh,NC,Raleigh city,3755000,35.8319,-78.641
+Richmond,VA,Richmond city,5167000,37.5314,-77.476
+Rockford,IL,Rockford city,1765000,42.2588,-89.0646
+Saint Paul,MN,St. Paul city,2758000,44.9489,-93.1041
+San Antonio,TX,San Antonio city,4865000,29.4628,-98.5246
+San Diego,CA,San Diego city,0666000,32.815,-117.1356
+San Francisco,CA,San Francisco city,0667000,37.7272,-123.0322
+Savannah,GA,Savannah city,1369000,32.018,-81.1965
+Seattle,WA,Seattle city,5363000,47.6193,-122.3515
+Spokane,WA,Spokane city,5367000,47.6669,-117.4333
+Springfield,MA,Springfield city,2567000,42.1155,-72.54
+Syracuse,NY,Syracuse city,3673000,43.041,-76.1436
+Tacoma,WA,Tacoma city,5370000,47.2522,-122.4598
+Tampa,FL,Tampa city,1271000,27.9663,-82.4776
+Trenton,NJ,Trenton city,3474000,40.2238,-74.7636
+Tucson,AZ,Tucson city,0477000,32.153,-110.8708
+Virginia Beach,VA,Virginia Beach city,5182000,36.7795,-76.0291
+Worcester,MA,Worcester city,2582000,42.2695,-71.8078

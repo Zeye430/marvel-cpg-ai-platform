@@ -1,1 +1,4 @@
 *.csv filter=lfs diff=lfs merge=lfs -text
+
+# Small reference files the app reads at run time are stored in Git itself, so a clone without Git LFS works.
+modules/module_1/reference/city_centroids.csv !filter !diff !merge !text

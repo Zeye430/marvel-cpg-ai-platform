@@ -334,10 +334,15 @@ GEO_METRICS = {"oos": ("oos_pct", "OOS rate %", "Darker = a larger share of prod
 
 
 def city_points():
-    """The public city reference points (see reference/README.md); missing file: no points, not an error."""
+    """The public city reference points (see reference/README.md). A missing or unreadable file (for example a
+    Git LFS pointer from an older checkout) gives no points, not an error: stores stay listed at state level."""
+    columns = ["city", "state", "latitude", "longitude"]
     if not CITY_FILE.exists():
-        return pd.DataFrame(columns=["city", "state", "latitude", "longitude"])
-    return pd.read_csv(CITY_FILE, dtype={"geoid": str})[["city", "state", "latitude", "longitude"]]
+        return pd.DataFrame(columns=columns)
+    frame = pd.read_csv(CITY_FILE, dtype={"geoid": str})
+    if not set(columns) <= set(frame.columns):
+        return pd.DataFrame(columns=columns)
+    return frame[columns]
 
 
 def city_key(city, state_code):

@@ -89,6 +89,8 @@ The workspace brings it together for two roles:
   answer, a chart, the table and the SQL.
 - **Policy and product questions** are answered only from 12 authorized documents, with citations to the
   document, version, section and PDF page.
+- **Follow-up questions** ("And in Modern Trade?", "What was its OOS rate?") build on the conversation; the
+  page shows the full question each follow-up was answered as.
 - Runs on a local model through Ollama (questions and data stay on the machine) or on OpenAI `gpt-4.1-mini`
   for the deployed site.
 
@@ -353,7 +355,7 @@ uv run --extra module4 --with "fpdf2>=2.8,<3.0" python knowledge_base/tools/buil
 uv run --extra module4 python knowledge_base/tools/evaluate.py --report knowledge_base/eval/retrieval_results_hybrid.md
 ```
 
-**Expected:** `12 documents, 177 chunks`; the evaluation passes 35 of 35 questions. The figures quoted in the
+**Expected:** `12 documents, 180 chunks`; the evaluation passes 38 of 38 questions. The figures quoted in the
 documents come from `knowledge_base/tools/compute_data_facts.py --data-dir data/raw`.
 
 ### 4.5 Run the app on the release
@@ -501,8 +503,8 @@ docker compose up --build        # then open http://127.0.0.1:8000
 ```
 
 **Document search in the image is keyword-only.** The image sets `MODULE4_RAG_DENSE=0` and leaves out the
-embedding package, to keep the image and its memory small. On the 35 evaluation questions keyword search
-answers 31 correctly, against 35 for hybrid search
+embedding package, to keep the image and its memory small. On the 38 evaluation questions keyword search
+answers 33 correctly, against 38 for hybrid search
 ([lexical](knowledge_base/eval/retrieval_results_lexical.md) and
 [hybrid](knowledge_base/eval/retrieval_results_hybrid.md) results). The image's Python packages are locked to
 the same versions as `uv.lock`: `requirements.txt` is exported from it (the command is at the top of that
@@ -579,6 +581,8 @@ LICENSE               Terms of use
 
 | If you want to… | Read |
 | --- | --- |
+| Take the project over | [Handover guide](docs/handoff.md) |
+| Try the workspace as a manager or a rep | [Guided walkthrough](docs/client-walkthrough.md) |
 | Understand the shared data and connect a module | [Shared-data guide](docs/data/README.md) |
 | Look up a field | [Gold data dictionary](docs/data/v3-gold-data-dictionary.md) |
 | Run data-platform commands | [data_platform README](data_platform/README.md) |
@@ -587,6 +591,7 @@ LICENSE               Terms of use
 | Change the Copilot or its evaluation | [Module 4 README](modules/module_4/README.md) |
 | Edit the Copilot's documents | [Knowledge base README](knowledge_base/README.md) |
 | See how the KPIs and missing days are defined | [KPI specification](docs/solution-specifications/kpi-and-missing-store-day-handling.md) |
+| Rerun the data analysis | [Notebooks index](notebooks/README.md) |
 
 ---
 

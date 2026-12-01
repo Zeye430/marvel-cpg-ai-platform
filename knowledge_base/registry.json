@@ -1,7 +1,7 @@
 {
  "knowledge_base": "Marvel CPG RAG knowledge base (Module 4)",
  "contract": "data_platform/contracts/v3/module-data-contract.json -> module_4.knowledge_contract",
- "corpus_hash": "11453b31c5f07004b59f889f1c47ca8e05459878d68cdd81a4e4b6a10da0ce49",
+ "corpus_hash": "ffe26329386b1710b25a4a8655acce4105a9236e3fd829bced5df17b81911ec3",
  "document_count": 12,
  "documents": [
   {
@@ -149,15 +149,15 @@
   },
   {
    "document_id": "MCPG-06",
-   "version": "1.1.0",
-   "content_hash": "5831d1b920cf6d8f076df4a58eb4ccc74edb18795061bb0bf3f242a699625b46",
+   "version": "1.2.0",
+   "content_hash": "f4cb0e6373cb831442728abb7aa58cb18925978e576d21c08f7519fc4ed02e38",
    "authorized_source": "Team 1 authored fictional Marvel CPG document (fictional company documents are permitted by the capstone brief and the official client clarifications); definitions from the capstone brief and official client clarifications; performance from the project dataset",
-   "effective_date": "2026-11-20",
+   "effective_date": "2026-11-30",
    "permission_scope": [
     "sales",
     "manager"
    ],
-   "citation_location": "knowledge_base/pdf/MCPG-06_msl_execution_standards.pdf; cite as 'MCPG-06 v1.1.0, \u00a7<section>, PDF p. <page>'",
+   "citation_location": "knowledge_base/pdf/MCPG-06_msl_execution_standards.pdf; cite as 'MCPG-06 v1.2.0, \u00a7<section>, PDF p. <page>'",
    "title": "MSL, Planogram and In-Store Execution Standards",
    "document_type": "policy",
    "origin": "fictional_marvel",
@@ -172,8 +172,8 @@
    ],
    "source_path": "knowledge_base/documents/MCPG-06_msl_execution_standards.md",
    "pdf_path": "knowledge_base/pdf/MCPG-06_msl_execution_standards.pdf",
-   "pdf_pages": 3,
-   "chunk_count": 12
+   "pdf_pages": 4,
+   "chunk_count": 15
   },
   {
    "document_id": "MCPG-07",

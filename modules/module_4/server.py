@@ -23,6 +23,7 @@ from shiny import reactive, render, ui
 from shared import ui_kit as kit
 
 from .agent import Copilot, CopilotAnswer
+from .conversation import MAX_TURNS as MEMORY_TURNS
 from .formatting import display_frame
 from .ui import PROMPTS
 
@@ -150,7 +151,9 @@ def render_answer(answer: CopilotAnswer, index: int) -> ui.Tag:
     head = tags.div(tags.span(kit.icon(icon_name, 14), class_=f"m4-route-mark {kind}"),
                     tags.span(label, class_=f"m4-route {kind}"),
                     tags.span(f"{answer.elapsed_s:.1f}s", class_="m4-meta ws-muted"), class_="m4-a-head")
-    return tags.div(tags.div(tags.div(answer.question, class_="m4-q"), class_="m4-q-row"),
+    understood = tags.div(tags.span("Understood as: ", class_="ws-label"), answer.understood_as,
+                          class_="m4-understood ws-muted") if answer.understood_as else None
+    return tags.div(tags.div(tags.div(answer.question, class_="m4-q"), understood, class_="m4-q-row"),
                     tags.article(head, tags.div(*body, class_="m4-answer"), _trust(answer), class_="m4-a"),
                     class_="m4-turn")
 
@@ -182,9 +185,9 @@ def module_4_server(input, output, session, dataset: dict, auth_state: dict):
 
     @ui.bind_task_button(button_id="m4_btn_ask")
     @reactive.extended_task
-    async def ask_task(question, principal_id, role, turn):
+    async def ask_task(question, principal_id, role, turn, earlier):
         try:
-            result = await asyncio.to_thread(copilot.ask, question, principal_id, role)
+            result = await asyncio.to_thread(copilot.ask, question, principal_id, role, earlier)
         except Exception:  # noqa: BLE001 - shown as a failed answer, never a stack trace
             result = CopilotAnswer(question=question, route="", status="failed",
                                    answer="Something went wrong while answering. Please try again.")
@@ -197,9 +200,11 @@ def module_4_server(input, output, session, dataset: dict, auth_state: dict):
             return
         turns["n"] += 1
         turn = (pid, turns["n"])
+        with reactive.isolate():                      # this user's latest turns (cleared on sign-out or Clear)
+            earlier = list(history.get()[:MEMORY_TURNS])
         active_turn.set(turn)
         pending.set(question)
-        ask_task.invoke(question, pid, doc_role(), turn)
+        ask_task.invoke(question, pid, doc_role(), turn, earlier)
         ui.update_text_area("m4_user_query", value="")          # the question moves into the conversation
 
     @reactive.effect

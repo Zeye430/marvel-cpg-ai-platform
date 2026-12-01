@@ -34,7 +34,8 @@
 #m4-root .m4-turn { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 80px;
   animation: m4in .18s ease-out; }
 @keyframes m4in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-#m4-root .m4-q-row { display: flex; justify-content: flex-end; }
+#m4-root .m4-q-row { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+#m4-root .m4-understood { max-width: 78%; font-size: 12px; line-height: 1.4; text-align: right; }
 #m4-root .m4-q { max-width: 78%; background: var(--ws-raised); border-radius: 16px 16px 4px 16px; padding: 10px 16px;
   font-size: 15px; line-height: 1.5; color: var(--ws-ink); }
 #m4-root .m4-a { background: var(--ws-surface); border: 1px solid var(--ws-rule); border-radius: 16px; padding: 18px 22px 16px;
@@ -162,7 +163,7 @@
   #m4-root .m4-home-title { font-size: 23px; }
   #m4-root .m4-cards { grid-template-columns: minmax(0, 1fr); }
   #m4-root .btn.m4-suggestion { min-height: 0; }
-  #m4-root .m4-q { max-width: 92%; }
+  #m4-root .m4-q, #m4-root .m4-understood { max-width: 92%; }
   #m4-root .m4-a { padding: 14px; border-radius: 14px; }
   #m4-root .m4-tabs { overflow-x: auto; }
   #m4-root .btn.m4-clear { display: none; }

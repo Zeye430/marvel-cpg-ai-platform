@@ -464,6 +464,13 @@ async function scenarioMain() {
   await ask(p, DOC_Q);
   const doc = await answered(p, DOC_Q);
   check("Module 4: knowledge answer cites documents", doc.cites || doc.passages > 0, doc.text.slice(0, 200));
+  // Conversation memory: a follow-up is rewritten into a standalone question, shown under it; others are not.
+  const FOLLOW_Q = "And for each region? FOLLOWUP";
+  await ask(p, FOLLOW_Q);
+  const follow = await answered(p, FOLLOW_Q);
+  check("Module 4 memory: a follow-up is answered as a standalone question shown under it",
+    /Understood as:\s*STUB STANDALONE: And for each region\?/i.test(follow.text) && follow.table, follow.text.slice(0, 200));
+  check("Module 4 memory: a standalone question shows no rewrite note", !(await evaluate(p, `!!${turn}.querySelector('.m4-understood')`)));
   await shot(p, "5-module4-manager");
 
   // Back to Module 2: its state is still there.

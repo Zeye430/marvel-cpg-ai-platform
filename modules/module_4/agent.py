@@ -20,6 +20,7 @@ from pathlib import Path
 import pandas as pd
 
 from .charts import auto_chart
+from .conversation import is_rewritten, standalone_question
 from .llm import ChatModel, LLMUnavailable
 from .nlq import NLQEngine
 from .rag import KnowledgeAssistant, KnowledgeUnavailable
@@ -181,6 +182,7 @@ class CopilotAnswer:
     attempts: list = field(default_factory=list)
     elapsed_s: float = 0.0
     route_method: str = ""
+    understood_as: str = ""   # the standalone question a follow-up was answered as (empty if unchanged)
 
 
 def open_configured_reader(environ=None):
@@ -370,7 +372,9 @@ class Copilot:
                           "model": self.llm.name}
         return out
 
-    def ask(self, question: str, principal_id: str | None, doc_role: str | None) -> CopilotAnswer:
+    def ask(self, question: str, principal_id: str | None, doc_role: str | None, history=()) -> CopilotAnswer:
+        """Answer one question. ``history``: the same user's earlier turns in this conversation, newest first
+        (CopilotAnswer objects); a follow-up is rewritten into a standalone question before routing."""
         started = time.perf_counter()
         question = " ".join((question or "").split())[:MAX_QUESTION_CHARS]
         out = CopilotAnswer(question=question, route="", status="", answer="")
@@ -384,6 +388,14 @@ class Copilot:
             out.route, out.status, out.answer = KNOWLEDGE, "denied", RESTRICTED
             out.elapsed_s = time.perf_counter() - started
             return out
+        if history:                                   # a follow-up becomes one standalone question
+            standalone = standalone_question(self.llm, question, history)
+            if is_rewritten(question, standalone):
+                out.understood_as, question = standalone, standalone
+                if doc_role != "manager" and RESTRICTED_DOCUMENT.search(question):
+                    out.route, out.status, out.answer = KNOWLEDGE, "denied", RESTRICTED
+                    out.elapsed_s = time.perf_counter() - started
+                    return out
         try:
             decision = route(question, self.llm)
         except LLMUnavailable:

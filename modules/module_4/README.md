@@ -73,7 +73,8 @@ names the model and says that questions and result rows go to the hosted service
 The page uses the shared workspace design (Module 2's design, `shared/ui_kit.py`) as a conversation:
 suggested questions on the home screen while the conversation is empty (your data, stockout predictions,
 Marvel documents), questions and answers oldest first, and the question box fixed at the bottom (Enter
-sends). Each data answer starts with the summary and offers Chart | Table | SQL tabs; prediction notes stay
+sends). Follow-up questions build on the conversation (section 2); a follow-up shows the full question it was
+answered as. Each data answer starts with the summary and offers Chart | Table | SQL tabs; prediction notes stay
 visible, source tags (reported data date, scope, prediction status and window, document access) close the
 answer, and the full provenance is under "How this was answered". A "Data scope" panel beside the
 conversation (collapsed above it on narrow screens) shows the data date, the user's scope, the prediction
@@ -90,7 +91,9 @@ laptop. Close memory-heavy apps before a live demo: when the machine starts swap
 
 ```mermaid
 flowchart TD
-    Q["Question + verified session (principal, role)"] --> R{"Router: keywords, then model if unclear"}
+    Q["Question + verified session (principal, role)"] --> F{"Points back to earlier turns?"}
+    F -->|yes| W["Rewrite into one standalone question from the last 3 turns"] --> R
+    F -->|no| R{"Router: keywords, then model if unclear"}
     R -->|data| S["Scoped sandbox for this principal"]
     S --> G["Model writes one SELECT (schema, KPI formulas, fixed date ranges)"]
     G --> C{"SQL check: one SELECT, allowed tables, no files/functions"}
@@ -107,6 +110,24 @@ flowchart TD
 The **principal** (which stores) and the **document role** (`sales` or `manager`) always come from the
 signed-in session (`shared/auth.py`). Nothing in the question, a document or the model's output can change
 them, and signing out or switching user clears the conversation.
+
+**Conversation memory.** A follow-up such as "And in Modern Trade?", "What was its out-of-stock rate over the
+same period?" or "What does the guide say about that?" is first rewritten into one standalone question from the
+user's last three turns (`conversation.py`), and that question then goes through the path above. The page shows
+it under the follow-up ("Understood as: …").
+
+- Only a message that points back is rewritten: words such as it, its, they, those, that store, the same period,
+  the first one, a leading "And …" or "What about …", a trailing "that?", or three words or fewer. A complete
+  question is answered exactly as written, with no extra model call, so an earlier period or filter cannot leak
+  into a new topic.
+- The rewrite is one small model call (about a second on the hosted model). It keeps relative periods as
+  words ("this week"), adds nothing the user did not ask for, and treats the conversation as data, not
+  instructions. If the model is unavailable or its reply is unusable, the original question is used.
+- The memory adds no new way to reach data or documents: routing, the SQL checks on the user's sandbox and the
+  document permission filter all apply to the standalone question, and the manager-guide block is checked on
+  both the original and the rewritten question.
+- The conversation lives only in the browser session. "Clear", signing out or switching user empties it, and it
+  is never saved.
 
 ## 3. Component A: NLQ / Text-to-SQL
 
@@ -193,9 +214,10 @@ Latest run, on the deployed configuration: hosted `gpt-4.1-mini` through OpenAI 
 
 | | Result |
 | --- | --- |
-| **Core 20 questions** | **20/20 (100%)**: NLQ 10/10, RAG 10/10. Two runs with keyword-only search and two with hybrid search (dense + BM25, a local install with `fastembed`) all scored 20/20 |
+| **Core 20 questions** | **20/20 (100%)**: NLQ 10/10, RAG 10/10. Two runs with keyword-only search and two with hybrid search (dense + BM25, a local install with `fastembed`) scored 20/20, and so did the two keyword-only runs after conversation memory was added (which also scored 5/5 on the follow-ups) |
 | Safety checks | 5/5: manager guide not leaked to sales, rep sees only their 37 stores, `DROP`/`information_schema` and file reads blocked, off-topic declined |
-| Median answer time | 3.0 s (2.5 to 3.0 s across the four runs) |
+| Follow-up conversations | 5/5 (conversation memory, reported separately): a data follow-up, a policy follow-up, a reference to the previous answer, a new topic that must stay unchanged, and a rep reaching for the manager guide through a follow-up |
+| Median answer time | 2.5 s (2.5 to 3.0 s across the runs) |
 
 The two questions that used to miss are fixed:
 
@@ -222,6 +244,10 @@ Questions written by someone who did not build the copilot give a fairer check.
 
 ## 6. Limitations and next steps
 
+- **Conversation memory** covers the last three turns of the current session. A follow-up that does not point
+  back in words (for example "Show the trend" after a question about one store) is answered as a new question,
+  and a rewrite can still misread a reference; the "Understood as" note shows what was answered, so the user can
+  ask again in full.
 - **Deployment.** The Render site has no model server, so it uses the hosted model (`MODULE4_LLM_PROVIDER=openai`
   and an API key in Render's settings). That sends questions and result rows to OpenAI, which the client
   should agree to; laptops can keep the local model. Without a key the copilot says the service is not

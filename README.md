@@ -89,6 +89,8 @@ The workspace brings it together for two roles:
   answer, a chart, the table and the SQL.
 - **Policy and product questions** are answered only from 12 authorized documents, with citations to the
   document, version, section and PDF page.
+- **Follow-up questions** ("And in Modern Trade?", "What was its OOS rate?") build on the conversation; the
+  page shows the full question each follow-up was answered as.
 - Runs on a local model through Ollama (nothing leaves the machine) or on OpenAI `gpt-4.1-mini` for the
   deployed site.
 

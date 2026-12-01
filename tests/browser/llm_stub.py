@@ -3,7 +3,8 @@
 Usage: python tests/browser/llm_stub.py PORT
 
 Answers by prompt type so the copilot runs end to end without a real model:
-routing -> data, Text-to-SQL -> a fixed read-only query over the scoped
+routing -> data, a follow-up rewrite -> the latest message unchanged (a message containing
+FOLLOWUP comes back marked "STUB STANDALONE:"), Text-to-SQL -> a fixed read-only query over the scoped
 sandbox (chosen by a phrase for prediction/ranking questions), summary -> a fixed sentence, knowledge -> a sentence citing [S1].
 A question containing SLOWANSWER is delayed so a test can sign out mid-answer.
 Nothing here is a model result; it only exercises the application plumbing.
@@ -34,6 +35,11 @@ def reply_for(messages):
     user = "\n".join(m["content"] for m in messages if m["role"] == "user")
     if system.startswith("Classify a question"):
         return '{"route": "data"}'
+    if system.startswith("Rewrite the user's latest message"):   # follow-up -> standalone question
+        latest = user.rsplit("Latest message:", 1)[-1].strip()
+        if "FOLLOWUP" in latest:
+            latest = "STUB STANDALONE: " + latest.replace("FOLLOWUP", "").strip()
+        return json.dumps({"question": latest})
     if "SLOWANSWER" in user:
         time.sleep(float(sys.argv[2]) if len(sys.argv) > 2 else 6)
     if system.startswith("You are Marvel CPG's commercial copilot. Explain a database result"):

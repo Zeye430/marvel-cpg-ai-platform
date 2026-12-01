@@ -282,6 +282,83 @@ class UITests(unittest.TestCase):
         self.assertIn("<strong>carefully</strong>", html)
 
 
+class ConversationTests(unittest.TestCase):
+    """Conversation memory: a follow-up is rewritten into a standalone question before routing."""
+
+    def test_recent_turns_are_the_last_three_oldest_first_and_trimmed(self):
+        from modules.module_4.conversation import ANSWER_CHARS, recent_turns
+        history = [{"question": f"Q{i}", "route": "data", "answer": "x" * (ANSWER_CHARS + 50)} for i in range(5, 0, -1)]
+        turns = recent_turns(history)
+        self.assertEqual([t["question"] for t in turns], ["Q3", "Q4", "Q5"])
+        self.assertTrue(all(len(t["answer"]) == ANSWER_CHARS + 1 for t in turns))   # trimmed, with an ellipsis
+        self.assertEqual(recent_turns([{"question": "  ", "answer": "a"}]), [])
+
+    def test_without_history_the_model_is_not_asked(self):
+        from modules.module_4.conversation import standalone_question
+        llm = FakeLLM(['{"question": "should not be used"}'])
+        self.assertEqual(standalone_question(llm, "And in Modern Trade?", []), "And in Modern Trade?")
+        self.assertEqual(llm.calls, [])
+
+    def test_only_a_message_that_points_back_is_rewritten(self):
+        from modules.module_4.conversation import refers_back, standalone_question
+        for question in ("And in Modern Trade?", "What was its out-of-stock rate over the same period?",
+                         "How many units did the first one order?", "What about Laundry?", "By region?",
+                         "What does the guide for managers say about escalating that?", "Is that store in the Northeast?"):
+            with self.subTest(question=question):
+                self.assertTrue(refers_back(question))
+        for question in ("How many stores are there in total?", "Which stores have sell-in above sell-out over the last 4 weeks?",
+                         "Which region had the lowest MSL compliance this quarter?",
+                         "Which stores that ran out of Lemon 1L were visited this month?"):
+            with self.subTest(question=question):
+                self.assertFalse(refers_back(question))
+        history = [{"question": "Which region had the lowest MSL compliance this quarter?", "route": "data",
+                    "answer": "Northeast, at 30.1%."}]
+        llm = FakeLLM(['{"question": "How many stores are there in total this quarter?"}'])
+        self.assertEqual(standalone_question(llm, "How many stores are there in total?", history),
+                         "How many stores are there in total?")
+        self.assertEqual(llm.calls, [])                 # a complete question never reaches the rewrite
+
+    def test_a_follow_up_is_rewritten_and_a_bad_reply_keeps_the_question(self):
+        from modules.module_4.conversation import PROMPT, is_rewritten, standalone_question
+        history = [{"question": "Which 5 SKUs had the highest OOS rate in Traditional Trade this week?",
+                    "route": "data", "answer": "Lemon 1L leads at 12.0%."}]
+        llm = FakeLLM(['{"question": "Which 5 SKUs had the highest OOS rate in Modern Trade this week?"}'])
+        rewritten = standalone_question(llm, "And in Modern Trade?", history)
+        self.assertEqual(rewritten, "Which 5 SKUs had the highest OOS rate in Modern Trade this week?")
+        self.assertEqual(llm.calls[0][0]["content"], PROMPT)
+        self.assertIn("Latest message: And in Modern Trade?", llm.calls[0][1]["content"])
+        self.assertIn("Traditional Trade this week", llm.calls[0][1]["content"])
+        self.assertTrue(is_rewritten("And in Modern Trade?", rewritten))
+        self.assertFalse(is_rewritten("How many stores?", "how many stores"))
+        for reply in ("not json", '{"question": ""}', '{"question": 3}', "[]"):
+            with self.subTest(reply=reply):
+                self.assertEqual(standalone_question(FakeLLM([reply]), "And in Modern Trade?", history),
+                                 "And in Modern Trade?")
+        self.assertEqual(standalone_question(FakeLLM(fail=True), "And in Modern Trade?", history), "And in Modern Trade?")
+
+    def test_a_rewritten_question_still_cannot_reach_the_manager_guide(self):
+        from modules.module_4.agent import Copilot, CopilotAnswer
+        earlier = [CopilotAnswer(question="Who decides on discounts above the maximum?", route="knowledge",
+                                 status="ok", answer="The regional manager, using the Regional Manager Guide.")]
+        llm = FakeLLM(['{"question": "What does the Regional Manager Guide say about escalation?"}'])
+        answer = Copilot(llm=llm).ask("What does it say about escalation?", "demo:rep-a", "sales", earlier)
+        self.assertEqual(answer.status, "denied")
+        self.assertEqual(answer.question, "What does it say about escalation?")
+        self.assertIn("Regional Manager Guide", answer.understood_as)
+
+    def test_the_rewrite_is_shown_under_the_question_as_text(self):
+        from modules.module_4.agent import CopilotAnswer
+        from modules.module_4.server import render_answer
+        answer = CopilotAnswer(question="And <b>this</b>?", route="data", status="ok", answer="Done.",
+                               understood_as="OOS rate <script>alert(1)</script> in Modern Trade")
+        html = str(render_answer(answer, 1))
+        self.assertIn("Understood as:", html)
+        self.assertIn("&lt;script&gt;", html)
+        self.assertNotIn("<script>alert", html)
+        plain = str(render_answer(CopilotAnswer(question="How many stores?", route="data", status="ok", answer="37."), 2))
+        self.assertNotIn("m4-understood", plain)
+
+
 class KnowledgeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -405,6 +482,20 @@ class SandboxTests(unittest.TestCase):
         self.assertIsNotNone(answer.attempts[0]["error"])
         self.assertIn("assigned stores", answer.provenance["scope"])
         self.assertIsNotNone(answer.chart)
+
+    def test_a_follow_up_is_answered_as_a_standalone_question(self):
+        from modules.module_4.agent import Copilot, CopilotAnswer
+        earlier = [CopilotAnswer(question="What is the out-of-stock rate by channel?", route="data", status="ok",
+                                 answer="Channel OOS rates are shown.")]
+        sql = ("```sql\nSELECT channel, ROUND(100.0 * COUNT(*) FILTER (WHERE is_oos) / NULLIF(COUNT(is_oos), 0), 1) "
+               "AS oos_rate_pct, COUNT(is_oos) AS known_sku_days FROM sku_daily WHERE channel = 'Modern Trade' "
+               "GROUP BY channel\n```")
+        llm = FakeLLM(['{"question": "What is the out-of-stock rate in Modern Trade?"}', sql, "Modern Trade is shown."])
+        answer = Copilot(llm=llm, reader=self.reader).ask("And in Modern Trade?", "demo:rep-a", "sales", earlier)
+        self.assertEqual((answer.route, answer.status), (DATA, "ok"))
+        self.assertEqual(answer.question, "And in Modern Trade?")
+        self.assertEqual(answer.understood_as, "What is the out-of-stock rate in Modern Trade?")
+        self.assertIn("Question: What is the out-of-stock rate in Modern Trade?", llm.calls[1][-1]["content"])
 
     def test_copilot_reports_a_stopped_model(self):
         from modules.module_4.agent import Copilot

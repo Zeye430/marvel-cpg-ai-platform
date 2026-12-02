@@ -10,7 +10,7 @@ empty next week, whether a deal holds up, and get answers in plain English.
 ![Shiny for Python](https://img.shields.io/badge/Shiny-for%20Python-1F65CC)
 ![DuckDB and PostgreSQL](https://img.shields.io/badge/Data-DuckDB%20%7C%20PostgreSQL-FFC107)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-[![License](https://img.shields.io/badge/License-see%20LICENSE-555555)](LICENSE)
+![License: proprietary](https://img.shields.io/badge/License-Proprietary-B41824)
 
 [Overview](#1-product-overview) · [Architecture](#2-architecture) · [Quick start](#3-quick-start) ·
 [Reproduce](#4-reproduce-end-to-end) · [Use it](#5-using-the-workspace) · [Configure](#6-configuration) ·
@@ -236,10 +236,15 @@ in the app:
 uv run --extra module2 python -c "from pathlib import Path; from modules.module_2 import synthetic; \
   synthetic.generate(Path('work/synthetic/raw'), stores_per_segment=2, skus=6)"
 
+# Give the demo accounts their stores (the manager sees all of them, each rep a few)
+uv run --extra module2 python -c "import json, pandas as pd; from modules.module_2.service import demo_scope; \
+  stores = sorted(pd.read_csv('work/synthetic/raw/dim_stores.csv')['store_id'].astype(str)); \
+  json.dump(demo_scope(stores), open('work/synthetic/demo-scope.json', 'w'), indent=2)"
+
 uv run --extra module2 --extra postgres python -m data_platform build-all \
   --as-of 2026-06-30 --rolling-evaluation --assume-complete-snapshot \
   --source-dir work/synthetic/raw --snapshot-root work/synthetic/snapshots \
-  --output-root work/synthetic/delivery
+  --output-root work/synthetic/delivery --access-policy work/synthetic/demo-scope.json
 
 SHARED_DATA_ARTIFACT_DIR=$(ls -d work/synthetic/delivery/serving/builds/*/ | head -1) \
   uv run --extra app --extra module4 shiny run integrated_app.py --port 8000
@@ -570,7 +575,6 @@ notebooks/            V3 data analysis and model development
 tests/                Unit tests and the browser acceptance suite
 app.py, www/          Earlier root app, kept for reference only (not deployed or in the image)
 .env.example          All settings, with placeholder values
-LICENSE               Terms of use
 ```
 
 </details>
@@ -611,6 +615,6 @@ LICENSE               Terms of use
 **Contributing (project team):** keep `main` stable and work on a branch for each task; open a pull request and
 ask at least one teammate to review it; never commit API keys, passwords, `.env` files or project data.
 
-**License:** anyone may use, copy, run, modify and share this repository free of charge, provided the
-copyright and permission notice is kept; it comes without warranty. The client's source data and the frozen
-model are not part of the repository and are not covered. See [`LICENSE`](LICENSE).
+**License: proprietary, all rights reserved.** This repository is not open source. No license is granted to use,
+copy, modify, distribute or deploy any part of it, including the code, documents, data and images, without
+written permission from the project owners. Viewing the code on GitHub does not grant any of these rights.

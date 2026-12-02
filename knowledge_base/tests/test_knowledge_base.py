@@ -98,9 +98,6 @@ class KnowledgeBaseTests(unittest.TestCase):
         self.assertIn(("MCPG-04", "2.1"), [(r["document_id"], r["section"]) for r in out["results"]])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class EmbeddingFallbackTests(unittest.TestCase):
     """An embedding model that cannot be loaded or downloaded leaves keyword (BM25) search working."""
@@ -135,3 +132,7 @@ class EmbeddingFallbackTests(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k not in ("FASTEMBED_CACHE_PATH", "XDG_CACHE_HOME")}
         with mock.patch.dict(os.environ, env, clear=True):
             self.assertEqual(embedding_cache_dir(), str(Path.home() / ".cache" / "fastembed"))
+
+
+if __name__ == "__main__":
+    unittest.main()

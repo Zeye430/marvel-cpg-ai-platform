@@ -9,7 +9,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,6 +31,15 @@ FRONT_MATTER_FIELDS = ("document_id", "title", "version", "effective_date", "doc
                        "authorized_source", "permission_scope", "status", "owner", "data_basis")
 ROLES = ("sales", "manager")  # access roles defined in the module data contract
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+
+
+def embedding_cache_dir() -> str:
+    """Where fastembed keeps the embedding model (about 65 MB, downloaded once from Hugging Face).
+
+    FASTEMBED_CACHE_PATH if set, otherwise the user's cache folder, which survives temp-folder clean-ups."""
+    if os.environ.get("FASTEMBED_CACHE_PATH"):
+        return os.environ["FASTEMBED_CACHE_PATH"]
+    return str(Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "fastembed")
 MAX_CHUNK_WORDS = 300
 MIN_SECTION_WORDS = 8
 
@@ -317,13 +328,19 @@ class KnowledgeBase:
             except ImportError:
                 TextEmbedding = None  # fastembed not installed: lexical retrieval only
             if TextEmbedding is not None:
-                name = self.manifest["dense"]["model"]
+                name, cache = self.manifest["dense"]["model"], embedding_cache_dir()
                 try:
                     # Cached model: no Hugging Face round-trips (those can stall start-up for minutes).
-                    self.model = TextEmbedding(name, local_files_only=True)
+                    self.model = TextEmbedding(name, cache_dir=cache, local_files_only=True)
                 except Exception:  # noqa: BLE001 - not cached yet: download once
-                    self.model = TextEmbedding(name)
-                self.vectors = np.load(vec_file)
+                    try:
+                        self.model = TextEmbedding(name, cache_dir=cache)
+                    except Exception as error:  # noqa: BLE001 - offline or blocked: keyword search still works
+                        warnings.warn(f"Embedding model {name} is not available ({type(error).__name__}); "
+                                      "using keyword (BM25) retrieval only.", RuntimeWarning, stacklevel=2)
+                        self.model = None
+                if self.model is not None:
+                    self.vectors = np.load(vec_file)
 
     def embed_query(self, query: str) -> np.ndarray:
         v = np.asarray(next(iter(self.model.query_embed(query))), dtype=np.float32)

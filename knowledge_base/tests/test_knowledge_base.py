@@ -98,5 +98,41 @@ class KnowledgeBaseTests(unittest.TestCase):
         self.assertIn(("MCPG-04", "2.1"), [(r["document_id"], r["section"]) for r in out["results"]])
 
 
+
+class EmbeddingFallbackTests(unittest.TestCase):
+    """An embedding model that cannot be loaded or downloaded leaves keyword (BM25) search working."""
+
+    def test_unavailable_model_falls_back_to_keyword_search(self):
+        import types
+        import warnings
+        from unittest import mock
+
+        class Unavailable:
+            def __init__(self, *args, **kwargs):
+                raise ValueError("Could not download model")
+
+        fake = types.ModuleType("fastembed")
+        fake.TextEmbedding = Unavailable
+        with mock.patch.dict(sys.modules, {"fastembed": fake}), warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            kb = KnowledgeBase(use_dense=True)
+        self.assertIsNone(kb.model)
+        self.assertIsNone(kb.vectors)
+        self.assertTrue(any("keyword (BM25)" in str(w.message) for w in caught))
+        found = kb.search("What is the minimum gross margin for a discount?", "sales")
+        self.assertEqual(found["status"], "ok")
+        self.assertTrue(found["results"])
+
+    def test_cache_folder_survives_temp_cleanup(self):
+        import os
+        from unittest import mock
+        from kb_lib import embedding_cache_dir
+        with mock.patch.dict(os.environ, {"FASTEMBED_CACHE_PATH": "/x/cache"}):
+            self.assertEqual(embedding_cache_dir(), "/x/cache")
+        env = {k: v for k, v in os.environ.items() if k not in ("FASTEMBED_CACHE_PATH", "XDG_CACHE_HOME")}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(embedding_cache_dir(), str(Path.home() / ".cache" / "fastembed"))
+
+
 if __name__ == "__main__":
     unittest.main()

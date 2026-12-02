@@ -1,3 +1,9 @@
+# Local container run of the workspace (same image as the deployment).
+#   1. Optional: cp .env.example .env and fill in the settings you need (language model, PostgreSQL).
+#   2. Give the app a data release: either uncomment the two lines below and point them at a local release
+#      folder (business.duckdb, quality.json, run.json), or set the PostgreSQL settings in .env.
+#   3. docker compose up --build, then open http://127.0.0.1:8000
+# Without a release the app starts and shows how to configure one.
 services:
   web:
     build:
@@ -5,9 +11,14 @@ services:
       dockerfile: Dockerfile
     image: marvel-cpg-dashboard
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
-      - .env
+      - path: .env
+        required: false          # needs Docker Compose 2.24 or later
+    # environment:
+    #   SHARED_DATA_ARTIFACT_DIR: /data
+    # volumes:
+    #   - <release folder>:/data:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000')"]

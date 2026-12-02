@@ -466,6 +466,17 @@ class Module1RevisionTests(unittest.TestCase):
         missing = cities.merge(reference, on=["city", "state"], how="left", indicator=True)
         self.assertEqual(missing[missing["_merge"] == "left_only"].shape[0], 0)
 
+    def test_city_reference_is_plain_csv_and_a_pointer_file_gives_no_points(self):
+        # The file must be stored in Git itself (a clone without Git LFS gets only a pointer).
+        self.assertTrue(charts.CITY_FILE.read_text().startswith("city,state,"))
+        with tempfile.TemporaryDirectory() as folder:
+            pointer = Path(folder) / "city_centroids.csv"
+            pointer.write_text("version https://git-lfs.github.com/spec/v1\noid sha256:" + "0" * 64 + "\nsize 3447\n")
+            with patch.object(charts, "CITY_FILE", pointer):
+                points = charts.city_points()
+        self.assertTrue(points.empty)
+        self.assertEqual(list(points.columns), ["city", "state", "latitude", "longitude"])
+
     def test_no_team_target_or_brief_background_figure_as_a_pass_mark(self):
         text = "".join((ROOT / "modules" / "module_1" / n).read_text() for n in ("charts.py", "panels.py", "ui.py"))
         for phrase in ("Brief: 62%", "62% of stores comply", "85% display target", "Meets team target",

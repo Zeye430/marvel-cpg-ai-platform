@@ -81,7 +81,7 @@ sys.path.insert(0, "knowledge_base/tools")
 from kb_lib import KnowledgeBase
 from retrieve import build_prompt
 
-kb = KnowledgeBase()                      # loads index/; uses BM25 only if fastembed is missing
+kb = KnowledgeBase()                      # loads index/; BM25 only if fastembed or its model is unavailable
 role = "sales"                            # from the verified session, never from the user's text
 search = kb.search("Which SKU can I substitute for Power Clean Lemon 1L?", role, k=5)
 prompt = build_prompt("Which SKU can I substitute for Power Clean Lemon 1L?", search)

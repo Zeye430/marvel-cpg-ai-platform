@@ -1,9 +1,10 @@
 # Client data kept locally
 data/raw/
-new_marvel_data/
+new_marvel_data/*
+!new_marvel_data/erd_code.mmd
+!new_marvel_data/new_erd.png
 # Local environment and secrets
 .env
-.env.example
 .venv/
 
 # Python and notebook temporary files

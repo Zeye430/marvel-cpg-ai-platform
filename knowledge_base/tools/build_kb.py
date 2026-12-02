@@ -21,7 +21,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kb_lib import (DOC_DIR, EMBEDDING_MODEL, INDEX_DIR, KB_ROOT, MAX_CHUNK_WORDS, PDF_DIR, REGISTRY_PATH,  # noqa: E402
-                    chunk_document, load_documents, registry_entry, split_sections)
+                    chunk_document, embedding_cache_dir, load_documents, registry_entry, split_sections)
 
 FONT_CANDIDATES = [  # (regular, bold, italic)
     ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
@@ -212,7 +212,7 @@ def build(no_pdf: bool = False, no_embed: bool = False) -> None:
     vec_file = f"embeddings_{EMBEDDING_MODEL.split('/')[-1]}.npy"
     if not no_embed:
         from fastembed import TextEmbedding
-        model = TextEmbedding(EMBEDDING_MODEL)
+        model = TextEmbedding(EMBEDDING_MODEL, cache_dir=embedding_cache_dir())
         vecs = np.array(list(model.passage_embed([c["embedding_text"] for c in chunks])), dtype=np.float32)
         vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
         np.save(INDEX_DIR / vec_file, vecs)

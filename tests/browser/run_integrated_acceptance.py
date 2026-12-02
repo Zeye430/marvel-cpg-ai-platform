@@ -2,10 +2,11 @@
 
 Usage (repository root, app + data environment):
   python tests/browser/run_integrated_acceptance.py --out <evidence dir> [--with-postgres] [--only main ...]
-  python tests/browser/run_integrated_acceptance.py --serve [--port 8000]   # keep a synthetic demo running
+  python tests/browser/run_integrated_acceptance.py --serve [--port 8000]   # keep the test release running
+Needs the app, module2 and module4 extras. For a demo, use ``python -m examples.demo``.
 
 Builds SYNTHETIC serving artifacts (tests/postgres_fixtures; stub scoring bundle, no model fitting),
-starts a deterministic loopback model stub (tests/browser/llm_stub.py) and loopback-only app
+starts a deterministic loopback model stub (examples/llm_stub.py) and loopback-only app
 instances, then runs integrated_acceptance.mjs with the system Node and Chrome. Scenarios:
 main (sign-in, both modules, navigation, scope, identity switch while answering, prediction and
 ranking answers, viewports),
@@ -97,6 +98,8 @@ def main():
     args = parser.parse_args()
     if not args.serve and not args.out:
         parser.error("--out is required unless --serve is given")
+    from examples.demo import require_dependencies
+    require_dependencies()
     import postgres_fixtures as fx
     from data_platform.access import ServingReader
 
@@ -108,7 +111,7 @@ def main():
     out = (args.out or Path(tempfile.mkdtemp(prefix="integrated-serve-"))).resolve()
     out.mkdir(parents=True, exist_ok=True)
     stub_port = free_port()
-    stub = start([sys.executable, str(HERE / "llm_stub.py"), str(stub_port), "6"], clean_env(), out / "stub.log")
+    stub = start([sys.executable, str(ROOT / "examples" / "llm_stub.py"), str(stub_port), "6"], clean_env(), out / "stub.log")
     wait_http(f"http://127.0.0.1:{stub_port}/v1/models", stub)
     base = {**clean_env(), "SHARED_DATA_ARTIFACT_DIR": str(sources["model"]), "MODULE4_LLM_PROVIDER": "openai",
             "MODULE4_LLM_BASE_URL": f"http://127.0.0.1:{stub_port}", "MODULE4_LLM_MODEL": "deterministic-stub",

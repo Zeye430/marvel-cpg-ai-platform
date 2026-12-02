@@ -212,46 +212,13 @@ def synthetic_sources():
     and edge-value / no-health / corrupted variants. All data is generated."""
     if "sources" in _SOURCES:
         return _SOURCES["sources"]
-    from unittest.mock import patch
-    import duckdb
-    import test_module2_serving as m2
-    from data_platform.artifacts import verified_artifact
-    from data_platform.model_outputs import build_serving_with_model_outputs
-    from data_platform.workflow import build_all
-    from modules.module_2 import inputs, ranking, scoring, synthetic
-    from modules.module_2.contracts import write_json
-    from modules.module_2.service import demo_scope
+    from examples.synthetic_release import build_demo_release
 
     temp = _SOURCES["temp"] = tempfile.TemporaryDirectory(prefix="shared-pg-fixtures-")
     root = Path(temp.name)
-    synthetic.generate(root / "raw", stores_per_segment=1, skus=4)
-    write_json(root / "scope0.json", {"version": "none", "assignments": []})
-    build_all(date(2026, 6, 30), root / "workflow", source_dir=root / "raw", snapshot_root=root / "snapshots",
-              access_policy=root / "scope0.json", rolling_evaluation=True, assume_complete_snapshot=True, threads=1,
-              memory_limit="512MB")
-    workflow = inputs.load_workflow(next((root / "workflow" / "runs").glob("*/run.json")))
-    base = workflow["components"]["serving"]["directory"]
-    m2.EVIDENCE["default"] = m2.make_evidence(workflow["plan"].to_dict())
-    with patch.object(scoring.bundles, "load_bundle", lambda d: m2.StubBundle(d)):
-        scoring.score(workflow, root / "bundle", root / "scoring", synthetic=True)
-    _, db, _ = verified_artifact(base, kind="serving")
-    with duckdb.connect(str(db), read_only=True) as con:
-        products = con.execute("SELECT sku_id,list_price,is_msl FROM gold.dim_products").df()
-        stores = con.execute("SELECT store_id FROM gold.dim_stores").df()
-    ranking.rank(root / "scoring", products, stores, root / "ranking")
-    m2.health_package(root / "health")
-    store_ids = sorted(stores["store_id"])
-    scope = demo_scope(store_ids)
-    scope["assignments"] += [{"principal_id": "demo:partial-manager", "store_id": s, "role": "manager"}
-                             for s in store_ids[:3]]
-    write_json(root / "scope.json", scope)
-    published = build_serving_with_model_outputs(
-        base, root / "scoring", root / "ranking", root / "candidate", health_package_dir=root / "health",
-        access_policy=root / "scope.json", publish=True, publication_kind="Synthetic_demo")
-    sources = {"root": root, "base": base, "model": published["directory"], "scope_file": root / "scope.json",
-               "scope": scope, "stores": store_ids}
-    sources["edge"] = edge_serving(published["directory"], root / "edge")
-    sources["no_health"] = edge_serving(base, root / "no-health", drop_health=True, edge_rows=False)
+    sources = build_demo_release(root)
+    sources["edge"] = edge_serving(sources["model"], root / "edge")
+    sources["no_health"] = edge_serving(sources["base"], root / "no-health", drop_health=True, edge_rows=False)
     _SOURCES["sources"] = sources
     return sources
 

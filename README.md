@@ -18,6 +18,8 @@ empty next week, whether a deal holds up, and get answers in plain English.
 
 ![Business Performance overview](docs/images/business-performance.png)
 
+**[▶ Watch the 45-second product video](video/promo.mp4)**
+
 </div>
 
 ---
@@ -571,6 +573,7 @@ knowledge_base/       The Copilot's 12 authorized documents, PDFs, index and eva
 data_platform/        Data build, validation, serving release and PostgreSQL publishing
 examples/             The synthetic demo (demo.py) and small scripts that read a release
 docs/                 Guides, data dictionary, specifications and images
+video/                The 45-second product video
 notebooks/            V3 data analysis and model development
 tests/                Unit tests and the browser acceptance suite
 app.py, www/          Earlier root app, kept for reference only (not deployed or in the image)

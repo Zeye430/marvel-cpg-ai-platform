@@ -273,7 +273,7 @@ The diagram reads from left to right in five layers, with delivery and operation
 
 | Layer | What it contains | Why it is built this way |
 | --- | --- | --- |
-| **Sources** | The 8 V3 CSV files (kept out of Git) and 12 authorized documents, each with an access level | Client data never enters the code repository |
+| **Sources** | The 8 V3 CSV files, stored as one archive (`data/marvel_v3_raw.zip`) and unpacked into `data/raw/`, and 12 authorized documents, each with an access level | The data has one fixed version, checked by the source contract; the unpacked files stay out of Git history |
 | **Offline pipelines** | The DuckDB data platform (Bronze → Silver → Gold), the Module 2 ML pipeline and daily scoring, the serving release build and the knowledge-base build. An operator runs them in batch | Heavy work happens once, before anyone opens the app, so pages load quickly and every user sees the same numbers |
 | **Data layer** | **Aiven PostgreSQL**, the shared source of truth for the deployed site. A local DuckDB file holds the same 18 views for development and demos | The data lives in its own database, separate from the app. The app can be redeployed, or the data republished, without touching the other |
 | **Application** | One Docker container on Render running `integrated_app.py` (Shiny for Python): sign-in and store scope, the data runtime, the four modules, the copilot engine and the secrets | One app, one sign-in and one data connection for all four modules |

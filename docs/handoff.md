@@ -60,8 +60,9 @@ consistent when something changes.
 | **The Copilot's prompts or SQL checks** | Rerun the practice set (`python -m modules.module_4 eval`) and read the SQL of any answer that changed: a prompt edit can change answers to other questions. |
 | **Any code** | Run the unit tests and, for anything a user sees, the browser acceptance suite ([README section 8](../README.md#8-testing)). |
 
-Never commit passwords, API keys, `.env` files or client data. `data/raw/` and `outputs/` are ignored by Git for
-that reason.
+Never commit passwords, API keys or `.env` files. The V3 source data is in Git only as the archive
+`data/marvel_v3_raw.zip`; `data/raw/` (where it is unpacked) and `outputs/` are ignored by Git, so do not commit
+other copies of the data or generated outputs.
 
 ## Known limitations
 

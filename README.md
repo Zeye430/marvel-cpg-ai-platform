@@ -588,6 +588,7 @@ app.py, www/          Earlier root app, kept for reference only (not deployed or
 
 | If you want to… | Read |
 | --- | --- |
+| Read the project story: problem, findings, models, results and team | [Project book](docs/project-book.md) |
 | Take the project over | [Handover guide](docs/handoff.md) |
 | Try the workspace as a manager or a rep | [Guided walkthrough](docs/client-walkthrough.md) |
 | Understand the shared data and connect a module | [Shared-data guide](docs/data/README.md) |

@@ -263,20 +263,29 @@ model, use the quick start (section 3).
 
 ### 4.1 Inputs
 
-The project data is not stored in Git. **Request the following from the project team** and keep them outside
-version control:
+1. **The 8 V3 source files.** They are in the repository as one archive,
+   [`data/marvel_v3_raw.zip`](data/marvel_v3_raw.zip) (about 26 MB; 168 MB unpacked). Unpack it into
+   `data/raw/`, which is ignored by Git, from the repository root:
 
-1. **The 8 V3 source files**, placed directly in `data/raw/` (ignored by Git):
+   ```bash
+   unzip data/marvel_v3_raw.zip -d data/raw
+   ```
+
+   This gives:
 
    ```text
    dim_stores.csv        dim_products.csv        dim_promotions.csv      dim_guardrails.csv
    fact_sell_in.csv      fact_sell_out.csv       fact_deliveries.csv     fact_execution_audits.csv
    ```
 
+   The largest file, `fact_sell_out.csv`, is 124 MB, above GitHub's 100 MB file limit, so the files are
+   stored compressed in one archive and need no Git LFS.
+
    Their columns are fixed by the source contract
    [`data_platform/contracts/v3/sources.json`](data_platform/contracts/v3/sources.json) (version
    `v3.sources.3`, with the client-confirmed guardrail rules). A file that does not match is rejected.
-2. **The frozen Module 2 model run** (the folder `v3-20261021-r1`), for section 4.3.
+2. **The frozen Module 2 model run** (the folder `v3-20261021-r1`), for section 4.3. It is not in Git;
+   request it from the project team.
 
 ### 4.2 Build the data release
 

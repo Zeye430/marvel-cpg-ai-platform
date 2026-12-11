@@ -16,7 +16,7 @@ and models, and they can be rerun to check the figures.
 ## Running them
 
 1. Install the project environment from the repository root: `uv sync --all-extras`.
-2. Put the client CSV files in `data/raw/` (the folder is ignored by Git; see [section 4.1 of the README](../README.md#41-inputs)).
+2. Unpack the client CSV files into `data/raw/`: `unzip data/marvel_v3_raw.zip -d data/raw` (see [section 4.1 of the README](../README.md#41-inputs)).
 3. Open a notebook from the repository root, for example with `uv run --with jupyterlab jupyter lab`, and run all cells.
 
 Notes:

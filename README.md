@@ -587,7 +587,6 @@ docs/                 Guides, data dictionary, specifications and images
 video/                The 45-second product video
 notebooks/            V3 data analysis and model development
 tests/                Unit tests and the browser acceptance suite
-app.py, www/          Earlier root app, kept for reference only (not deployed or in the image)
 .env.example          All settings, with placeholder values
 ```
 

@@ -1278,7 +1278,7 @@ contributions below come from the GitHub commit and pull-request history and fro
 | --- | --- | --- | --- |
 | **Junwei Zhang** | Zeye430 | 40% | Initial data review and project specifications; missing-value analysis (V2 and V3) and the missing-day handling rules; the data platform (Bronze/Silver/Gold), the shared serving release and PostgreSQL publishing; Module 1 Business Performance (final version); Module 2 stockout model: development, evaluation, scoring and monitoring; Module 3 Negotiation Simulator: design and implementation; integration of the four modules into one workspace; deployment on Render with Aiven; final README; business impact analysis; product video |
 | **Sanika Najan** | Sanika0212 | 40% | Exploratory data analysis (initial, V2 and V3); the RAG knowledge base (12 documents, PDFs, search index and evaluation); Module 4 Commercial Copilot (Text-to-SQL, hosted model for the deployed site, conversation memory); integration of Modules 2 and 4 with the rep and manager features; helped complete Module 3; testing and validation of every module; weekly client meeting notes; handover guide and guided walkthrough; final presentation deck |
-| **Tsomorlig Khishigbold** | blossom143 | 20% | Project setup and Trello board management; team logo; entity-relationship diagram of the source tables; the early design of Module 1: the first dashboard prototype (login, KPI charts, filters, role-based views) and its connection to Aiven PostgreSQL with the raw data; Docker setup for the prototype on Render; client meeting notes |
+| **Tsomorlig Khishigbold** | blossom143 | 20% | Project setup and Trello board management; team logo; entity-relationship diagram of the source tables ([kept as a historical record](images/source-data-erd.png)); the early design of Module 1: the first dashboard prototype (login, KPI charts, filters, role-based views) and its connection to Aiven PostgreSQL with the raw data; Docker setup for the prototype on Render; client meeting notes |
 
 ---
 
@@ -1322,6 +1322,7 @@ notebooks record how we reached the design. See the [notebooks index](../noteboo
 | Negotiation Simulator: price change | 7.3 | [images/project-book/m3-price-change.png](images/project-book/m3-price-change.png) |
 | Commercial Copilot | 8.1 | [images/commercial-copilot.png](images/commercial-copilot.png) |
 | Business impact | 10 | [business_impact_overview.png](../notebooks/v3/business_impact_figures/business_impact_overview.png) |
+| Source-data entity-relationship diagram (drawn at V2; historical) | 12 | [images/source-data-erd.png](images/source-data-erd.png) |
 
 All 36 EDA figures are in [`notebooks/v3/eda_figures_v3/`](../notebooks/v3/eda_figures_v3/).
 

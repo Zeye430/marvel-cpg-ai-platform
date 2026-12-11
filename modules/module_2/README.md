@@ -51,7 +51,7 @@ shared data platform (accepted rolling workflow: features, labels, scoring featu
 | `governance.py` | Owner execution policy transcription and one-time exposure-ledger binding |
 | `scoring.py`, `ranking.py` | Latest-day scoring with drivers; store ranking |
 | `publishing.py`, `monitoring.py` | Health packages / publisher call; issued history, drift, challenger requests |
-| `service.py`, `ui.py`, `server.py`, `demo_app.py` | Scoped service and Shiny UI (root app tab and standalone demo) |
+| `service.py`, `ui.py`, `server.py`, `demo_app.py` | Scoped service and Shiny UI (integrated app pages and standalone demo) |
 | `delivery.py`, `__main__.py` | Orchestration and the command line |
 | `synthetic.py` | Clearly labelled synthetic V3-shaped sources for demos and tests |
 | `data_adapter.py`, `training.py`, `validation.py` | Earlier frozen experiment code, kept byte-for-byte for reproducibility |
@@ -97,12 +97,12 @@ uv run python -m modules.module_2 deliver --profile v3 \
 # Local demo app on the run's isolated serving candidate (loopback only)
 uv run python -m modules.module_2 demo --serving-root outputs/v3/module2/delivery/<run>/serving
 
-# Root app: point the Module 2 tab at a candidate root
-MODULE2_SERVING_ROOT=outputs/v3/module2/delivery/<run>/serving uv run shiny run app.py
+# Integrated app: point the Module 2 pages at a candidate root
+MODULE2_SERVING_ROOT=outputs/v3/module2/delivery/<run>/serving uv run --extra app shiny run integrated_app.py
 
 # Opt-in: read the published shared PostgreSQL release instead (needs --extra postgres)
 SHARED_DATA_BACKEND=postgres SHARED_DATA_DATABASE_URL='postgresql://<read-only login>@<host>:<port>/<db>?sslmode=verify-full' \
-  SHARED_DATA_SSLROOTCERT=<ca.pem> uv run shiny run app.py
+  SHARED_DATA_SSLROOTCERT=<ca.pem> uv run --extra app shiny run integrated_app.py
 ```
 
 The backend is explicit: DuckDB (`MODULE2_SERVING_ROOT`) is the default, and
@@ -264,7 +264,7 @@ and the stored order behave as before, and combining both is rejected.
 
 Model quality is not part of the daily page. **Model health** and **Monitoring**
 are a separate, read-only **ML Operations** entry (the standalone demo's "Open ML
-Operations (demo)" button and the root app's "ML Operations (demo)" quick entry).
+Operations (demo)" button).
 That demo entry reuses the demo manager's full-store data permission; it is not
 production authentication and cannot train, change thresholds, publish or approve.
 Health/monitoring data remain enforced manager-only with full-population scope in

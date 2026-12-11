@@ -146,7 +146,7 @@ def module_2_server(input, output, session, dataset: dict, auth_state: dict):
     name, title = auth_state.get("name"), auth_state.get("title")
     register(input, output, session, principal, service, reason,
              workspace_fn=(lambda: workspace() or "business") if workspace else None,
-             logout_fn=auth_state.get("logout"),                 # the root app's own server-side logout
+             logout_fn=auth_state.get("logout"),                 # the host's own server-side logout
              identity_fn=(lambda: (name(), title())) if name and title else None,
              avatar_fn=auth_state.get("avatar"),
              open_copilot_fn=(lambda: navigate("module_4")) if navigate else None,
@@ -432,7 +432,7 @@ def register(input, output, session, principal_fn, service, unavailable_reason=N
     @reactive.effect
     @reactive.event(input.m2_signout)
     def _sign_out():
-        """Module 2 sign-out uses the host's trusted server-side logout (root app or demo)."""
+        """Module 2 sign-out uses the host's trusted server-side logout (integrated app or demo)."""
         p = who()
         if service is not None and p is not None:
             service.clear(p.principal_id)

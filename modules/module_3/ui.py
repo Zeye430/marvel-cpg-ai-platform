@@ -17,7 +17,7 @@ each chart's "?" explains how to read it. Every number is rendered by the server
 user's scoped shared publication. The rules were confirmed by the client; the
 execution uplift is a switchable assumption in the page.
 
-Without the shared runtime (the legacy root ``app.py``) the module shows where it runs instead.
+Without the shared runtime (outside the integrated app) the module shows where it runs instead.
 """
 
 from pathlib import Path

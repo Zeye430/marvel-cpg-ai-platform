@@ -578,59 +578,6 @@ async function mainScenario() {
   }
 }
 
-// Root app: Module 2 inside the app's own navigation; Module 2 sign-out uses the root logout.
-// The operations entry selects the Module 2 tab directly; signing in again keeps that tab, so the business
-// workspace is checked without first rendering Module 1 (whose own charts end the session on this synthetic
-// data at the current main; recorded as a known blocker, not hidden).
-async function rootScenario() {
-  const viewport = { name: "root-1440", w: 1440, h: 900, dpr: 1, mobile: false };
-  const p = await openPage(viewport);
-  const tag = "root-1440";
-  results.known_blockers = [];
-  const shown = (sel) => `(document.querySelector(${JSON.stringify(sel)})?.offsetParent ?? null) !== null`;
-  try {
-    await p.s("Page.navigate", { url: BASE });
-    await waitFor(p, "window.Shiny && Shiny.shinyapp && Shiny.shinyapp.isConnected() && !!document.querySelector('#quick_ops')", 60000, "root app");
-    await sleep(500);
-    await click(p, "#quick_ops");
-    await waitFor(p, "!!document.querySelector('#m2-ops-note') && !!document.querySelector('#m2-comparison-table')", 60000, "root ops entry");
-    check(`${tag}: root ML Operations demo entry opens the Module 2 operations workspace`, true);
-    check(`${tag}: Module 2 sidebar renders inside the root app`, await visible(p, "#m2_sidebar"));
-    check(`${tag}: root navigation stays visible`, await evaluate(p,
-      "[...document.querySelectorAll('a[data-value^=\"tab_mod\"]')].filter(a => a.offsetParent !== null).length >= 4"));
-    check(`${tag}: Module 2 sidebar lists no other modules`, !(await evaluate(p, "/Module [134]/.test(document.querySelector('#m2_sidebar').innerText)")));
-    check(`${tag}: root profile name and title in the Module 2 top bar`, await evaluate(p,
-      "(document.querySelector('#m2-user .m2-user-text')?.children.length || 0) === 2"));
-    await shot(p, "1-root-ops");
-    await click(p, "#m2_signout");
-    await waitFor(p, shown("#quick_mgr"), 20000, "root login after Module 2 sign-out");
-    check(`${tag}: Module 2 sign-out uses the root logout (root login shown)`, true);
-    check(`${tag}: no operations content after sign-out`, await evaluate(p, "!document.querySelector('#m2-comparison-table')"));
-    await click(p, "#quick_mgr");
-    try {
-      await waitFor(p, "document.querySelectorAll('#m2-top10-table tbody tr').length > 0", 60000, "Module 2 overview in root app");
-      await idle(p);
-      check(`${tag}: Module 2 business workspace in the root app`, await visible(p, "#m2-top10-table"));
-      await shot(p, "2-root-business");
-      await click(p, "#btn_logout");
-      await waitFor(p, shown("#quick_mgr"), 20000, "root logout");
-      check(`${tag}: root logout clears Module 2 business content`, (await tableIds(p, "#m2-top10-table")).length === 0);
-    } catch (error) {
-      const connected = await evaluate(p, "Shiny.shinyapp.isConnected()").catch(() => false);
-      if (!connected) {
-        results.known_blockers.push({ name: `${tag}: business path`, detail: "Session ended while the root app rendered " +
-          "other modules; see the server log (pre-existing Module 1 chart error on synthetic data)." });
-        await shot(p, "x-blocked").catch(() => {});
-      } else {
-        throw error;
-      }
-    }
-  } catch (error) {
-    check(`${tag}: scenario completed`, false, String(error));
-    await shot(p, "x-failure").catch(() => {});
-  }
-}
-
 async function stateScenario(name) {
   const p = await openPage({ name: `state-${name}`, w: 1440, h: 900, dpr: 1, mobile: false });
   try {
@@ -666,16 +613,10 @@ async function stateScenario(name) {
 
 try {
   if (args.scenario === "main") await mainScenario();
-  else if (args.scenario === "root") await rootScenario();
   else await stateScenario(args.state);
 } finally {
   const external = results.network.filter((n) => !/^(https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/|data:|blob:|about:)/.test(n.url));
-  if (args.scenario === "root") {
-    results.root_external_requests = external.slice(0, 20);      // other modules may load their own assets
-    check("no external requests from Module 2 assets", !external.some((n) => /m2-|plotly|inter/i.test(n.url)), JSON.stringify(external.slice(0, 5)));
-  } else {
-    check("no non-loopback network requests", external.length === 0, JSON.stringify(external.slice(0, 5)));
-  }
+  check("no non-loopback network requests", external.length === 0, JSON.stringify(external.slice(0, 5)));
   check("no console errors", results.console.length === 0, JSON.stringify(results.console.slice(0, 5)));
   results.finished_at = new Date().toISOString();
   results.passed = results.checks.every((c) => c.ok);

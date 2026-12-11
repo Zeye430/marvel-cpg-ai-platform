@@ -6,7 +6,7 @@
 One workspace where regional managers and field sales reps see how their stores perform, which shelves will go
 empty next week, whether a deal holds up, and get answers in plain English.
 
-https://github.com/user-attachments/assets/57ee23a1-2844-4039-baa4-6856dd8f0bee
+https://github.com/user-attachments/assets/a6e5ec5d-c067-441c-b188-9c56397c0770
 
 <sub>45-second product video · [download the file](video/promo.mp4)</sub>
 

@@ -6,6 +6,8 @@
 One workspace where regional managers and field sales reps see how their stores perform, which shelves will go
 empty next week, whether a deal holds up, and get answers in plain English.
 
+<sub>45-second product video · [download the file](video/promo.mp4)</sub>
+
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![Shiny for Python](https://img.shields.io/badge/Shiny-for%20Python-1F65CC)
 ![DuckDB and PostgreSQL](https://img.shields.io/badge/Data-DuckDB%20%7C%20PostgreSQL-FFC107)
@@ -17,8 +19,6 @@ empty next week, whether a deal holds up, and get answers in plain English.
 [Deploy](#7-deployment) · [Test](#8-testing) · [Docs](#10-documentation-map)
 
 ![Business Performance overview](docs/images/business-performance.png)
-
-**[▶ Watch the 45-second product video](video/promo.mp4)**
 
 </div>
 

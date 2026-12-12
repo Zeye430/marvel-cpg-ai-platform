@@ -15,8 +15,7 @@ chart has a "?" next to its title that explains how to read it and what the data
 small print under the charts. While the first load runs, the page shows a welcome greeting instead. Every number and chart is rendered by the server from the signed-in user's
 scoped shared publication; nothing here is fixed.
 
-Without the shared runtime (the legacy root ``app.py``) the module shows where it runs instead
-of reading the legacy CSV loader.
+Without the shared runtime (outside the integrated app) the module shows where it runs instead.
 """
 
 from pathlib import Path

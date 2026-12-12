@@ -587,7 +587,6 @@ docs/                 Guides, data dictionary, specifications and images
 video/                The 45-second product video
 notebooks/            V3 data analysis and model development
 tests/                Unit tests and the browser acceptance suite
-app.py, www/          Earlier root app, kept for reference only (not deployed or in the image)
 .env.example          All settings, with placeholder values
 ```
 
@@ -599,7 +598,7 @@ app.py, www/          Earlier root app, kept for reference only (not deployed or
 
 | If you want to… | Read |
 | --- | --- |
-| Read the project story: problem, findings, models, results and team | [Project book](docs/project-book.md) |
+| Read the project story: problem, findings, models, results and team | [Project book](docs/project-book.md) ([PDF](docs/project-book.pdf)) |
 | Take the project over | [Handover guide](docs/handoff.md) |
 | Try the workspace as a manager or a rep | [Guided walkthrough](docs/client-walkthrough.md) |
 | Understand the shared data and connect a module | [Shared-data guide](docs/data/README.md) |

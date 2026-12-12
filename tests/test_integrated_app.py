@@ -148,14 +148,14 @@ class ShellTests(unittest.TestCase):
 
     def test_module_3_without_the_shared_runtime_reads_nothing(self):
         from modules.module_3 import module_3_server, module_3_ui
-        html = str(module_3_ui({"channels": ["x"]}))                   # the legacy root app's dataset dict
+        html = str(module_3_ui({"channels": ["x"]}))                   # a dataset dict without the shared runtime
         self.assertIn("runs in the integrated workspace", html)
         self.assertNotIn("m3_store", html)
         self.assertIsNone(module_3_server(None, None, None, {"channels": ["x"]}, {}))
 
     def test_module_1_without_the_shared_runtime_reads_nothing(self):
         from modules.module_1 import module_1_server, module_1_ui
-        html = str(module_1_ui({"channels": ["x"]}))                   # the legacy root app's dataset dict
+        html = str(module_1_ui({"channels": ["x"]}))                   # a dataset dict without the shared runtime
         self.assertIn("runs in the integrated workspace", html)
         self.assertNotIn("m1_dates", html)
         self.assertIsNone(module_1_server(None, None, None, {"channels": ["x"]}, {}))

@@ -32,7 +32,7 @@ ollama pull qwen2.5:7b      # one-time download, about 4.7 GB
 #    modules.module_2.service.demo_scope, the same round-robin assignment as Module 2)
 
 # 4. App (Module 4 tab) or command line
-uv run --extra app --extra module4 shiny run app.py
+uv run --extra app --extra module4 shiny run integrated_app.py
 uv run --extra module4 python -m modules.module_4 status
 uv run --extra module4 python -m modules.module_4 ask "What is the average shelf share for the Laundry category in the Southeast region?"
 uv run --extra module4 python -m modules.module_4 ask "How often should I visit a Tier 2 store?" --principal demo:rep-a --role sales
@@ -108,7 +108,7 @@ flowchart TD
 ```
 
 The **principal** (which stores) and the **document role** (`sales` or `manager`) always come from the
-signed-in session (`shared/auth.py`). Nothing in the question, a document or the model's output can change
+signed-in session (`shared/shell.py`). Nothing in the question, a document or the model's output can change
 them, and signing out or switching user clears the conversation.
 
 **Conversation memory.** A follow-up such as "And in Modern Trade?", "What was its out-of-stock rate over the

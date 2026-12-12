@@ -4,7 +4,7 @@ modules/module_4/server.py
 Server logic for Module 4: Commercial Copilot.
 
 The principal (store scope) and the document role come from the server-side
-session (shared/auth.py or the integrated shell), never from the question.
+session (the integrated shell, shared/shell.py, or the demo), never from the question.
 Questions run in a background task so the app stays responsive while the local
 model works. Signing out or switching user clears the conversation, and an
 answer that finishes after that is never shown in the new session context.

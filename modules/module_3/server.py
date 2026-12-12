@@ -272,7 +272,7 @@ def module_3_server(input, output, session, context: dict, auth_state: dict):
     """Hosted entry point. ``context['runtime']`` is the pinned shared source (shared.runtime)."""
     runtime = context.get("runtime") if isinstance(context, dict) else None
     if runtime is None:
-        return  # the legacy root app: the UI explains where the module runs; nothing is loaded
+        return  # outside the integrated app: the UI explains where the module runs; nothing is loaded
     module_label = context.get("module_label") or "Negotiation Simulator"
     active_module = auth_state.get("active_module") or (lambda: MODULE_KEY)
     navigate = auth_state.get("navigate")

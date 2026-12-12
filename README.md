@@ -598,7 +598,7 @@ tests/                Unit tests and the browser acceptance suite
 
 | If you want to… | Read |
 | --- | --- |
-| Read the project story: problem, findings, models, results and team | [Project book](docs/project-book.md) |
+| Read the project story: problem, findings, models, results and team | [Project book](docs/project-book.md) ([PDF](docs/project-book.pdf)) |
 | Take the project over | [Handover guide](docs/handoff.md) |
 | Try the workspace as a manager or a rep | [Guided walkthrough](docs/client-walkthrough.md) |
 | Understand the shared data and connect a module | [Shared-data guide](docs/data/README.md) |
